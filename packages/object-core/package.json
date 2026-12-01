@@ -1,0 +1,13 @@
+{
+  "name": "@engine/object-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "3D objects built from maths, shared with the student app by a built copy (ADR 0122)",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0"
+  }
+}
