@@ -105,7 +105,8 @@ describe("placing an object3d visual", () => {
   });
 
   it("changes nothing for a story with no object3d visual: no such field appears", () => {
-    const r = sanitizeStory({ title: "T", scenes: [{ heading: "h", sentences: ["One."], visuals: [{ kind: "circle", cx: 50, cy: 20, r: 5, in: { s: 0 } }] }] });
+    const r = sanitizeStory({ title: "A title", scenes: [{ heading: "h", sentences: ["One."], visuals: [{ kind: "circle", cx: 50, cy: 20, r: 5, in: { s: 0 } }] }] });
+    expect(r.story?.scenes[0]?.visuals).toHaveLength(1);
     expect(JSON.stringify(r.story)).not.toMatch(/object3d|"acts"|"labels"/);
   });
 });

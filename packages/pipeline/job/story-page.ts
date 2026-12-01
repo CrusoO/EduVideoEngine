@@ -33,10 +33,14 @@ export type VisualStyle = "technical" | "animated";
  * (scripts/story-runtime.js) is put in as text; `math` holds the typeset formulas (KaTeX output) keyed `scene:shape`; `katexCss` is a file URL.
  * `visualStyle` controls typographic and colour treatment: "technical" (default) for 3Blue1Brown-style, "animated" for illustrated-explainer style.
  */
-export type StoryPageOptions = { visualStyle?: VisualStyle; locale?: string; chrome?: "full" | "none"; captions?: "sentence" | "none"; font?: "inter" | "atkinson" };
+export type StoryPageOptions = { visualStyle?: VisualStyle; locale?: string; chrome?: "full" | "none"; captions?: "sentence" | "none"; font?: "inter" | "atkinson"; /** the object-core script, for a story with an object3d visual (ADR 0122) */ objectCore?: string };
 
 export function storyPageHtml(story: PlacedStory, theme: Theme, math: Record<string, string>, runtime: string, katexCss: string, options: StoryPageOptions = {}): string {
-  const { visualStyle = "technical", locale = "en-IN", chrome = "full", captions = "sentence", font = "inter" } = options;
+  const { visualStyle = "technical", locale = "en-IN", chrome = "full", captions = "sentence", font = "inter", objectCore } = options;
+  // a story with an object3d visual loads object-core before the runtime; every other page has nothing added (ADR 0122)
+  const withObjects = story.scenes.some((sc) => sc.visuals.some((v) => v.kind === "object3d"));
+  if (withObjects && !objectCore) throw new Error("a story with an object3d visual needs the object-core script (run pnpm object-core:build)");
+  const objectScript = withObjects ? `<script>${objectCore!.replace(/<\/script/gi, "<\\/script")}</script>` : "";
   const baseP = PALETTES[theme];
   const isAnimated = visualStyle === "animated";
   // chrome "none" (ADR 0096): one plain white frame holding only the stage and the caption, with no heading, counter, card border or progress bar
@@ -141,5 +145,5 @@ ${captions === "none" ? "#caption{display:none}" : ""}
 #bar{position:absolute;left:0;bottom:0;height:7px;background:${p.blue};width:0;${clean ? "display:none;" : ""}}
 .math{color:${p.ink}}
 </style></head><body><div id="frame"><div id="top"><div id="heading"></div><div id="count"></div></div><div id="panel"><svg id="stage" viewBox="0 0 100 45" preserveAspectRatio="xMidYMid meet"></svg></div><div id="caption"><span id="cap-text"></span></div><div id="bar"></div></div>
-<script>window.__STORY=${embedJson(data)};</script><script>${runtime.replace(/<\/script/gi, "<\\/script")}</script>${liftScript}${highlightScript}</body></html>`;
+<script>window.__STORY=${embedJson(data)};</script>${objectScript}<script>${runtime.replace(/<\/script/gi, "<\\/script")}</script>${liftScript}${highlightScript}</body></html>`;
 }
