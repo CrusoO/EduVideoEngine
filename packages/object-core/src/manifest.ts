@@ -9,7 +9,8 @@ import { PROCEDURAL } from "./registry";
  * closed lists a request is checked against, and the core version. `versions.json` holds the committed content versions and hashes; changing
  * an object's mesh without updating that file (and bumping its version) fails the tests, so a published object cannot change silently.
  */
-export const CORE_VERSION = "0.1.0";
+import { CORE_VERSION } from "./types";
+export { CORE_VERSION };
 export const CAMERAS = ["default"] as const;
 
 export interface ObjectEntry { id: string; parts: string[]; contentVersion: string; meshHash: string }

@@ -60,3 +60,5 @@ export function disposeObject(obj: BuiltObject): void {
     else mat?.dispose();
   });
 }
+/** The package version; kept here so the browser bundles can read it without the node-only hash code. */
+export const CORE_VERSION = "0.1.0";

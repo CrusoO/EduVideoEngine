@@ -18,6 +18,10 @@ export interface Host {
   draw(log: MotionLog, scene: SceneBeats, t: number): ScriptedState;
   /** Where each part's anchor falls on the canvas, in pixels from its top left corner, as of the last draw. */
   anchors2d(): Record<string, Anchor2d>;
+  /** Turns the object by the viewer's own hand (a drag): added to the scripted turn, so a reviewer can look all round it. Not part of a video. */
+  turn(dyaw: number, dpitch: number): void;
+  /** Lights these parts, whatever the script says, for a reviewer's pointer. An empty list clears it. Not part of a video. */
+  setGlow(ids: readonly string[]): void;
   dispose(): void;
 }
 
@@ -88,6 +92,8 @@ export function createHost(three: typeof T, renderer: Renderer, def: ProceduralD
   };
 
   const lookAt = new three.Vector3();
+  let handYaw = 0, handPitch = 0;
+  let glow = new Set<string>();
   let last: Record<string, Anchor2d> = {};
 
   return {
@@ -95,7 +101,7 @@ export function createHost(three: typeof T, renderer: Renderer, def: ProceduralD
     draw(log, sceneBeats, t) {
       const st = stateAt(log, sceneBeats, partIds, anchorsLocal, t);
       pivot.position.set(st.pivotLift[0] * radius, st.pivotLift[1] * radius, st.pivotLift[2] * radius);
-      pivot.rotation.set(pitch, yaw + st.spin, 0);
+      pivot.rotation.set(pitch + handPitch, yaw + st.spin + handYaw, 0);
       if (st.beat !== flowBeat) {
         flowBeat = st.beat;
         startFlows(st);
@@ -108,7 +114,7 @@ export function createHost(three: typeof T, renderer: Renderer, def: ProceduralD
         p.group.position.copy(p.anchor).multiplyScalar(1 - p.group.scale.x);
         const off = st.lift.get(id);
         if (off) p.group.position.add(new three.Vector3(off[0] * radius, off[1] * radius, off[2] * radius));
-        const lit = st.lit.get(id);
+        const lit = st.lit.get(id) ?? (glow.has(id) ? { tone: "info", k: 1 } : undefined);
         const see = st.see.get(id) ?? 1;
         p.group.traverse((n) => {
           const m = (n as T.Mesh).material as T.MeshStandardMaterial | undefined;
@@ -161,6 +167,13 @@ export function createHost(three: typeof T, renderer: Renderer, def: ProceduralD
       return st;
     },
     anchors2d: () => last,
+    turn(dyaw, dpitch) {
+      handYaw += dyaw;
+      handPitch = Math.max(-1.4, Math.min(1.4, handPitch + dpitch));
+    },
+    setGlow(ids) {
+      glow = new Set(ids);
+    },
     dispose() {
       clearFlows();
       built.root.traverse((n) => {
