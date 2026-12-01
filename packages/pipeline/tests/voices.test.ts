@@ -292,3 +292,24 @@ describe("the sample requests for native listeners (fixtures/voices)", () => {
     expect(LessonRequest.safeParse(r).success).toBe(false);
   });
 });
+
+describe("a voice with a non-commercial or share-alike licence can never be made eligible quietly (ADR 0123)", () => {
+  const rows = (VOICE_REGISTRY.voices as Array<{ id: string; status: string; useAllowed: string[]; licence: { model: string; voiceData: string; trainingData: string } }>);
+  const NC = /non-commercial|by-nc|nc|share-?alike|by-sa/i;
+
+  it("says in its own row that it is not usable in a shipped commercial product, is development-only and never allows production", () => {
+    const flagged = rows.filter((v) => NC.test(`${v.licence.model} ${v.licence.voiceData} ${v.licence.trainingData}`));
+    expect(flagged.map((v) => v.id), "the Piper Hindi voice is the known one").toContain("hi_IN-priyamvada-medium");
+    for (const v of flagged) {
+      expect(v.licence.model, `${v.id} must say it is not usable in a shipped product`).toMatch(/not usable in a shipped commercial product/i);
+      expect(v.status, v.id).toBe("development-only");
+      expect(v.useAllowed, v.id).not.toContain("production");
+      expect(isAllowedForUse(v.id, "production"), v.id).toBe(false);
+    }
+  });
+
+  it("no voice at all is allowed in production: none is cleared", () => {
+    for (const v of rows) expect(isAllowedForUse(v.id, "production"), v.id).toBe(false);
+  });
+});
+
