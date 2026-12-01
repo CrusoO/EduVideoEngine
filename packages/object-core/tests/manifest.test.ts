@@ -27,4 +27,12 @@ describe("the registry the contract states", () => {
     for (const [id, hash] of Object.entries(now))
       expect(hash, `${id}: its mesh changed. If that was meant, bump its contentVersion and run "pnpm object-core:build --write"`).toBe(versions.objects[id]!.meshHash);
   });
+
+  it("the schema the story parser reads (schema.json, committed) is the registry's own closed lists", () => {
+    const schema = JSON.parse(readFileSync(join(import.meta.dirname, "..", "schema.json"), "utf8")) as { objects: Record<string, string[]>; actions: string[]; cameras: string[]; maxAreaColumns: number; maxAreaRows: number; maxActsPerCue: number };
+    expect(schema.objects, 'schema.json is stale: run "pnpm object-core:build"').toEqual(Object.fromEntries(PROCEDURAL.map((p) => [p.id, [...p.parts]])));
+    expect(schema.actions).toEqual([...ACTION_KINDS]);
+    expect(schema.cameras).toEqual([...CAMERAS]);
+    expect([schema.maxAreaColumns, schema.maxAreaRows, schema.maxActsPerCue]).toEqual([3, 3, 3]);
+  });
 });

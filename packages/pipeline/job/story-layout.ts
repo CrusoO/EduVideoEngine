@@ -62,6 +62,10 @@ export function boxOf(placed: PlacedBase): Box | null {
       }
       break;
     }
+    case "object3d": {
+      b = { x0: v.box.x, y0: v.box.y, x1: v.box.x + v.box.w, y1: v.box.y + v.box.h };
+      break;
+    }
     case "text": case "math": {
       const x = num(v.x), y = num(v.y), s = textSize(v);
       if (x !== null && y !== null && s) {

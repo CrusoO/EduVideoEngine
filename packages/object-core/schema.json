@@ -1,0 +1,149 @@
+{
+  "actions": [
+    "pulse",
+    "glow",
+    "flow",
+    "slide",
+    "spin",
+    "xray",
+    "focus"
+  ],
+  "cameras": [
+    "default"
+  ],
+  "objects": {
+    "heart": [
+      "right-atrium",
+      "right-ventricle",
+      "left-atrium",
+      "left-ventricle",
+      "aorta",
+      "pulmonary-artery",
+      "vena-cava"
+    ],
+    "lungs": [
+      "trachea",
+      "right-lung",
+      "left-lung",
+      "diaphragm"
+    ],
+    "neuron": [
+      "dendrites",
+      "cell-body",
+      "nucleus",
+      "axon",
+      "myelin-sheath",
+      "axon-terminals"
+    ],
+    "kidney": [
+      "cortex",
+      "medulla",
+      "renal-pelvis",
+      "ureter",
+      "renal-artery",
+      "renal-vein"
+    ],
+    "eye": [
+      "sclera",
+      "cornea",
+      "iris",
+      "pupil",
+      "lens",
+      "ciliary-muscle",
+      "vitreous-humour",
+      "retina",
+      "optic-nerve"
+    ],
+    "plant-cell": [
+      "cell-wall",
+      "cell-membrane",
+      "vacuole",
+      "nucleus",
+      "chloroplast",
+      "mitochondrion"
+    ],
+    "animal-cell": [
+      "cell-membrane",
+      "nucleus",
+      "endoplasmic-reticulum",
+      "golgi-body",
+      "mitochondrion",
+      "lysosome"
+    ],
+    "cube": [
+      "faces",
+      "edges",
+      "vertices"
+    ],
+    "cuboid": [
+      "faces",
+      "edges",
+      "vertices"
+    ],
+    "triangular-prism": [
+      "faces",
+      "edges",
+      "vertices"
+    ],
+    "square-pyramid": [
+      "faces",
+      "edges",
+      "vertices"
+    ],
+    "cylinder": [
+      "bases",
+      "curved-surface",
+      "height",
+      "radius"
+    ],
+    "cone": [
+      "base",
+      "curved-surface",
+      "apex",
+      "height",
+      "radius"
+    ],
+    "sphere": [
+      "surface",
+      "centre",
+      "radius"
+    ],
+    "water-molecule": [
+      "oxygen",
+      "hydrogen",
+      "bonds"
+    ],
+    "carbon-dioxide": [
+      "carbon",
+      "oxygen",
+      "bonds"
+    ],
+    "methane": [
+      "carbon",
+      "hydrogen",
+      "bonds"
+    ],
+    "ammonia": [
+      "nitrogen",
+      "hydrogen",
+      "bonds"
+    ],
+    "oxygen-molecule": [
+      "oxygen",
+      "bonds"
+    ],
+    "hydrogen-molecule": [
+      "hydrogen",
+      "bonds"
+    ],
+    "glucose": [
+      "carbon",
+      "oxygen",
+      "hydrogen",
+      "bonds"
+    ]
+  },
+  "maxAreaColumns": 3,
+  "maxAreaRows": 3,
+  "maxActsPerCue": 3
+}

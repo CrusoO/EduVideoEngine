@@ -2,6 +2,7 @@ import { findPersonalData, findSecrets } from "@eve/safety";
 import { compileExpr } from "./story-expr";
 import { cleanLine } from "./source";
 import { PROPS, PROP_NAMES, type PropName } from "./story-props";
+import { parseObject3d, type Object3dAct, type Object3dShape } from "./story-object3d";
 import { WORD_CUE_LEAD_MS, findWord, wordStarts } from "./story-words";
 import { fillFromGrid, gridCells, gridName } from "./story-grid";
 import { expandSteps } from "./story-steps";
@@ -66,7 +67,9 @@ export type StoryShape =
   | { kind: "sun"; cx: StoryNum; cy: StoryNum; r: StoryNum }
   | { kind: "element"; cx: StoryNum; cy: StoryNum; r: StoryNum; symbol: string }
   | { kind: "fuzzy"; cx: StoryNum; cy: StoryNum; r: StoryNum; widen?: boolean }
-  | { kind: "particles"; cx: StoryNum; cy: StoryNum; r: StoryNum; n?: number; size?: number; speed?: number };
+  | { kind: "particles"; cx: StoryNum; cy: StoryNum; r: StoryNum; n?: number; size?: number; speed?: number }
+  // a 3D object from the registry of object-core, drawn live on a grid area (ADR 0122)
+  | Object3dShape;
 export type StoryVisual = StoryBase & StoryShape;
 
 /** What a colour means (ADR 0114): the thing being explained, the key element or result, a caution (amber) and something checked by code (green). Optional on a shape and on a highlighted word; see story-roles.ts. */
@@ -140,7 +143,7 @@ function windowOf(v: Record<string, unknown>, def: StoryWindow): StoryWindow | n
 const FULL: StoryBox = { x: 8, y: 3, w: 84, h: 39 };
 const PATH_CHARS = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]*$/;
 
-function shapeOf(v: Record<string, unknown>): StoryShape | string {
+function shapeOf(v: Record<string, unknown>, note: (m: string) => void = () => undefined): StoryShape | string {
   const n = (k: string, lo = -60, hi = 160): StoryNum | null => numOf(v[k], lo, hi);
   const need = (...ks: string[]): Record<string, StoryNum> | null => {
     const out: Record<string, StoryNum> = {};
@@ -269,6 +272,8 @@ function shapeOf(v: Record<string, unknown>): StoryShape | string {
       const r = numOf(v.r, 0.5, 20) ?? 5;
       return g ? { kind: "fuzzy", cx: g.cx!, cy: g.cy!, r, ...(v.widen === true ? { widen: true } : {}) } : "fuzzy needs cx and cy";
     }
+    case "object3d":
+      return parseObject3d(v, cue, note);
     case "particles": {
       const g = need("cx", "cy");
       const r = numOf(v.r, 0.5, 50) ?? 10;
@@ -371,7 +376,7 @@ export function sanitizeStory(raw: unknown): Sanitized {
       const named = v.area !== undefined ? v.area : v.cell;
       const cells = named === undefined ? null : gridCells(named);
       if (named !== undefined && cells === null) notes.push(`scene ${si + 1}, shape ${vi + 1}: "${String(named).slice(0, 12)}" is not a cell (A1 to F6) or an area (A1:C3)`);
-      const shape = shapeOf(cells ? fillFromGrid(v, cells, v.kind === "prop" && typeof v.name === "string" && (PROP_NAMES as readonly string[]).includes(v.name) ? PROPS[v.name as PropName] : undefined) : v);
+      const shape = shapeOf(cells ? fillFromGrid(v, cells, v.kind === "prop" && typeof v.name === "string" && (PROP_NAMES as readonly string[]).includes(v.name) ? PROPS[v.name as PropName] : undefined) : v, (m) => notes.push(`scene ${si + 1}, shape ${vi + 1}: ${m}`));
       if (typeof shape === "string") {
         notes.push(`scene ${si + 1}, shape ${vi + 1} dropped: ${shape}`);
         continue;
@@ -521,6 +526,7 @@ export function placeStory(story: Story, durations: ReadonlyArray<ReadonlyArray<
       const { in: inCue, out: outCue, moves, ...rest } = v;
       missing = [];
       const placed = { ...rest, inMs: cueMs(inCue), inS: Math.min(inCue.s, sentences.length - 1), outMs: outCue ? cueMs(outCue) : null, appearMs: APPEAR_MS[v.how], moves: moves.map(({ at: a, ...m }) => ({ ...m, atMs: cueMs(a) })) } as PlacedVisual;
+      if (v.kind === "object3d") (placed as unknown as { acts: Object3dAct[] }).acts = v.acts.map((a) => ({ ...a, atMs: cueMs(a.at) }));
       return missing.length ? { ...placed, missingWords: missing } : placed;
     });
     // Stagger: shapes sharing the same sentence index appear offset by stagger_ms * rank
