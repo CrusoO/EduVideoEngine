@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import ffmpegPath from "ffmpeg-static";
 import { chromium } from "@playwright/test";
-import { REPO_ROOT, readEnv } from "../packages/adapters/src";
+import { REPO_ROOT, readEnv, voiceWorkers } from "../packages/adapters/src";
 import { hasObject3d, launchOptionsFor, readObjectCoreScript, renderPagesFor } from "../packages/pipeline/job/object3d-render";
 import { FRAME, KOKORO_VOICES, RENDER_SETTINGS, pageReadyMessage, pageReadyTimeoutMs, pipeRepeats, LessonRequest, resolveStoryOptions, storyForRender, frameTicks, kokoroSynthesizer, kokoroTools, sentenceCacheEnabled, withSentenceCache, piperLangModel, piperLangSynthesizer, isAllowedForUse, voiceById, piperSynthesizer, piperTools, placeStory, placedQA, resolveLayout, sanitizeStory, speechText, speedFor, spokenMathForVoice, sentenceCaptionCues, storyPageHtml, storyQA, toWebVtt, type PlacedStory, type QANote, type StorySentencePace } from "../packages/pipeline";
 import { wavInfo } from "../packages/voice/src";
@@ -22,8 +22,8 @@ import { mixVoice, trimSilence } from "./voice-finish";
 
 const args = process.argv.slice(2);
 const jobDir = resolve(args.find((a) => !a.startsWith("--")) ?? "");
-/** How many voice workers speak sentences at once (3; 1 to 3 through VIDEO_VOICE_WORKERS, for a machine too short of memory to load the model three times). */
-const VOICE_WORKERS = Math.min(3, Math.max(1, Math.round(Number(process.env.VIDEO_VOICE_WORKERS) || 3)));
+/** How many voice workers speak sentences at once (3; 1 to 3 through VIDEO_VOICE_WORKERS, read through the engine's one env reader). */
+const VOICE_WORKERS = voiceWorkers(readEnv());
 const option = (name: string, fallback: string): string => {
   const at = args.indexOf(`--${name}`);
   return at >= 0 && args[at + 1] ? args[at + 1]! : fallback;

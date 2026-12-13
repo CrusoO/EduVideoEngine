@@ -83,6 +83,8 @@ export function readEnv(dotenvPath?: string): EnvLike {
 export const childEnv = (extra: Record<string, string>): NodeJS.ProcessEnv => ({ ...process.env, ...extra });
 /** The Python the verifier is started with: EVE_PYTHON if set, otherwise "python". */
 export const pythonCommand = (): string => process.env.EVE_PYTHON ?? "python";
+/** How many voice workers speak a story's sentences at once: 3, or 1 to 3 through VIDEO_VOICE_WORKERS, for a machine too short of memory to load the voice model three times. */
+export const voiceWorkers = (env: EnvLike = readEnv()): number => Math.min(3, Math.max(1, Math.round(Number(env.VIDEO_VOICE_WORKERS) || 3)));
 
 export class ConfigError extends Error {}
 
