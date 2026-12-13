@@ -132,6 +132,8 @@ Branches: `main` holds accepted work; `co-2` and `providers` are merged into `ma
 | Mutation testing | `pnpm mutate` (Stryker on the main configuration, then `scripts/mutation-floor.ts` for the per-file floor). Python step handlers: the Cosmic Ray commands in ADR 0047 |
 | Docs check | `pnpm docs:check` |
 
+CI (`.github/workflows/ci.yml`) now runs type check, `pnpm test`, the Python verifier tests, `pnpm docs:check` and `pnpm secrets:check` on pushes to `wp-a` and `integration/**` and on every pull request, in replay mode with no key; `pnpm mutate` runs weekly and on demand.
+
 `pnpm docs:check` runs with the test suite and fails if: a path in the section 1 table is missing (rows marked planned are skipped); an ADR file has no Status line; a frozen prompt's sha256 differs from `prompts/VERSIONS.md`.
 
 ## 9. Pointer files
