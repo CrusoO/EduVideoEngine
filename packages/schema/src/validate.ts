@@ -1,4 +1,5 @@
-import { CLAIM_KINDS_FROM_2_1, LessonBundle, LEGACY_SPEC_VERSION, SPEC_VERSION, SPEC_VERSION_2_1, SPEC_VERSION_2_2, SPEC_VERSION_2_3 } from "./bundle";
+import { LEGACY_SPEC_VERSION } from "./names";
+import { CLAIM_KINDS_FROM_2_1, LessonBundle, SPEC_VERSION, SPEC_VERSION_2_1, SPEC_VERSION_2_2, SPEC_VERSION_2_3 } from "./bundle";
 import type { Claim } from "./bundle";
 import type { LessonBundle as Bundle } from "./bundle";
 import { termIds } from "./expr";

@@ -1,4 +1,5 @@
-import { LEGACY_SPEC_VERSION, SPEC_VERSION, SPEC_VERSIONS, type LessonBundle } from "./bundle";
+import { SPEC_VERSION, SPEC_VERSIONS, type LessonBundle } from "./bundle";
+import { LEGACY_SPEC_VERSION } from "./names";
 import { seal } from "./hash";
 
 /**
