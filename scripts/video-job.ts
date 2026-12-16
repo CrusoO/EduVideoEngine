@@ -19,7 +19,7 @@ import { STAGE_TIMEOUT_MS, acquireSlot, describeCrash, killTree } from "../packa
 import { loadKb, loadStores, validateKb } from "../packages/content/src";
 import { buildProvenance } from "../packages/pipeline/job/provenance";
 import { objectCoreKey } from "../packages/pipeline/job/object3d-render";
-import { LessonRequest, PAGE_READY_MARK, SENTENCE_CACHE_OPT_IN, chooseEngine, sentenceCacheArgs, resolveStoryOptions, storyOutputOptions, bundleIdFor, buildSources, kokoroMissing, kokoroTools, lessonFolderName, qaChecks, reduceJob, resolveRequest, sourceQaChecks, sourceSheet, storySheet, storyAdvisories, strictGates, strictEntries, strictDetail, type GateFailure, type GateResult, sanitizeStory, storyForRender, objectsSafetyLine, narrationOf, stageKey, type ErrorCode, type JobEvent, type JobStage } from "../packages/pipeline";
+import { LessonRequest, PAGE_READY_MARK, SENTENCE_CACHE_OPT_IN, chooseEngine, sentenceCacheArgs, resolveStoryOptions, storyOutputOptions, bundleIdFor, buildSources, kokoroMissing, kokoroTools, lessonFolderName, qaChecks, reduceJob, resolveRequest, sourceQaChecks, sourceSheet, storySheet, storyAdvisories, strictGates, strictEntries, claimFromRecord, closedWorldCheck, closedWorldDetail, closedWorldEntry, linkPhrasesFor, type ClosedWorldFailure, type ClosedWorldResult, strictDetail, type GateFailure, type GateResult, sanitizeStory, storyForRender, objectsSafetyLine, narrationOf, stageKey, type ErrorCode, type JobEvent, type JobStage } from "../packages/pipeline";
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith("--"));
@@ -54,7 +54,7 @@ const emit = (stage: JobEvent["stage"], status: JobEvent["status"], extra: { cod
 /** Set when a story job with `captions: "sidecar"` has written captions.vtt (ADR 0114): goes into result.json. */
 let captionsMeta: { file: "captions.vtt"; language: string; format: "webvtt" } | undefined;
 /** Set when strict QA (options.qa: "strict", ADR 0118) found failures: each failed check goes into result.json. */
-let qaFailures: GateFailure[] | undefined;
+let qaFailures: Array<GateFailure | ClosedWorldFailure> | undefined;
 const finish = (code: ErrorCode | undefined, detail?: string): never => {
   releaseSlot?.();
   const state = reduceJob(events);
@@ -320,6 +320,23 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
       fail("qa", "qa_failed", strictDetail(strict));
     }
   }
+  // closed-world check (ADR 0126): every sentence rests on an approved claim or an approved connector phrase. Without options.closedWorld this block does nothing.
+  let closedWorld: ClosedWorldResult | undefined;
+  if (kind === "story" && request.options.closedWorld) {
+    current = "qa";
+    if (!strict) emit("qa", "started");
+    // read here, not from the module-level `stores`: a host job runs before that constant exists
+    const cwStores = loadStores(resolve(REPO_ROOT, "content"), resolve(REPO_ROOT, "content-generated"));
+    if (cwStores.problems.length > 0) fail("qa", "knowledge_base_invalid", `the content store has ${cwStores.problems.length} problem(s); run pnpm content:validate`);
+    const claims = new Map(cwStores.records.filter((r) => r.kind === "conceptClaim").map((r) => [r.id, claimFromRecord(r)] as const));
+    const links = linkPhrasesFor(JSON.parse(readFileSync(resolve(REPO_ROOT, "config", "story-links.json"), "utf8")), request.options.locale);
+    closedWorld = closedWorldCheck(timeline.placed!, claims, links);
+    if (!closedWorld.ok) {
+      qaFailures = closedWorld.failures;
+      writeFileSync(join(jobDir, "qa.json"), JSON.stringify([...(strict ? strictEntries(strict) : []), closedWorldEntry(closedWorld)], null, 2) + "\n");
+      fail("qa", "qa_failed", closedWorldDetail(closedWorld));
+    }
+  }
   const mp4 = join(dir, "lesson.mp4");
   const renderKey = stageKey("render", { build: buildKey, fps: request.options.fps, theme: request.options.theme });
   current = "render";
@@ -334,7 +351,7 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
     emit("render", "done");
   }
   current = "qa";
-  if (!strict) emit("qa", "started");
+  if (!strict && !closedWorld) emit("qa", "started");
   const facts = { sentences: (timeline.units ?? timeline.audio ?? []).length, lengthS: timeline.totalMs / 1000, voice: timeline.voice };
   const sheet = kind === "story" ? storySheet(request.requestId, story!, facts) : sourceSheet(request.requestId, sourceText!, facts);
   writeFileSync(join(jobDir, "sources.json"), JSON.stringify(sheet, null, 2) + "\n");
@@ -363,7 +380,7 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
           ...(timeline.qa?.timing ?? []).map(asEntry),
         ]
       : [];
-  writeFileSync(join(jobDir, "qa.json"), JSON.stringify([...checks, ...(strict ? strictEntries(strict).slice(0, -1) : []), ...advisories, ...built, ...(strict ? strictEntries(strict).slice(-1) : [])], null, 2) + "\n");
+  writeFileSync(join(jobDir, "qa.json"), JSON.stringify([...checks, ...(closedWorld ? [closedWorldEntry(closedWorld)] : []), ...(strict ? strictEntries(strict).slice(0, -1) : []), ...advisories, ...built, ...(strict ? strictEntries(strict).slice(-1) : [])], null, 2) + "\n");
   writeFileSync(join(jobDir, "lesson.mp4"), readFileSync(mp4));
   if (kind === "story" && request.options.captions === "sidecar") {
     // captions.vtt beside lesson.mp4 (ADR 0114); a missing file is a failed delivery, not a silent video without captions

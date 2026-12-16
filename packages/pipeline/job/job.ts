@@ -65,6 +65,8 @@ export const LessonRequest = z
         spokenMath: z.enum(["hinglish", "ncert"]).optional(),
         /** Story jobs (ADR 0118): "strict" runs hard quality checks on the placed story (overlap, safe area, text size on a phone, contrast, a noun drawn at its cue) and ends the job as qa_failed when one fails; qa.json then also holds the occupancy table. Left out, the job is checked and built as before. It is not part of any build key: it changes no frame. */
         qa: z.enum(["strict"]).optional(),
+        /** Story jobs (ADR 0126): `true` runs the closed-world check: every sentence must carry a [claim id] of an approved claim in the content store or a [link] from the approved connector phrases (config/story-links.json), and a number a sentence says must be one its claim holds. A failure ends the job as qa_failed before the render. Left out, the story is built as before. It is not part of any build key: it changes no frame. */
+        closedWorld: z.literal(true).optional(),
         /**
          * Story jobs (ADR 0121): how the video is rendered. `profile` is "standard" (left out: the output is exactly what it was) or "fast" (drafts and low-end machines: a 1280 by 720
          * picture, x264 preset veryfast at crf 23, frames piped to the encoder). `pageReadyTimeoutMs` (30000 to 180000, default 30000) is how long the render browser waits for the story
