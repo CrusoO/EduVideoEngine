@@ -56,5 +56,6 @@ export async function openRenderPage(browser: Browser, raw: unknown, sentenceMs:
   writeFileSync(join(dir, "page.html"), storyPageHtml(placed, "whiteboard", {}, runtime, "x"));
   await page.goto(pathToFileURL(join(dir, "page.html")).href);
   await page.waitForFunction(() => (window as unknown as { __ready?: boolean }).__ready === true);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined)); // as the render does before it draws a frame
   return page;
 }

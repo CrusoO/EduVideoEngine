@@ -29,6 +29,7 @@ async function openPackage(dir: string, search = ""): Promise<{ page: Page; requ
   page.on("request", (r) => requests.push(r.url()));
   await page.goto(pathToFileURL(resolve(dir, "index.html")).href + search);
   await page.waitForFunction(() => typeof (window as unknown as Partial<P>).StoryPlayer === "object");
+  await page.evaluate(() => document.fonts.ready.then(() => undefined)); // as the render does before it draws a frame
   // events are read through the player's own API (a page that is not inside a frame posts to no one)
   await page.evaluate(() => {
     const w = window as unknown as P & { __events: string[] };

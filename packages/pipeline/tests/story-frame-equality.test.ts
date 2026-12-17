@@ -53,6 +53,7 @@ async function openStory(b: Browser, raw: unknown): Promise<{ page: Page; totalM
   writeFileSync(file, storyPageHtml(placed, "whiteboard", {}, runtime, "x"));
   await page.goto(pathToFileURL(file).href);
   await page.waitForFunction(() => (window as unknown as { __ready?: boolean }).__ready === true);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined)); // as the render does before it draws a frame
   return { page, totalMs: placed.totalMs };
 }
 const shot = (page: Page): Promise<Buffer> => page.screenshot({ type: "png", timeout: 60_000 });
