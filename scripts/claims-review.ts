@@ -1,7 +1,7 @@
 /**
  * Approval of claim records by a random sample (ADR 0134).
  *
- *   pnpm claims:sample [--skill <id>] [--max-defect 0.05] [--confidence 0.95] [--out <folder>]
+ *   pnpm claims:sample [--skill <id>] [--max-defect 0.02] [--confidence 0.95] [--out <folder>]
  *     Runs every machine check of the content store first (schema, rights, hash, maths through the SymPy verifier, as pnpm content:validate does) and stops if
  *     one fails. Then takes every conceptClaim record that is not approved yet (at its current hash) as the batch, draws the sample the batch's own hash
  *     fixes, and writes a review sheet (<batchId>.json, to fill in) and a reading list (<batchId>.txt) to dist/review/.

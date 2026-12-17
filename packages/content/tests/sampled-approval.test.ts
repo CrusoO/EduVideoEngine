@@ -26,8 +26,8 @@ describe("the sample size (success-run rule)", () => {
   it("refuses a rate or confidence that is not strictly between 0 and 1", () => {
     for (const [p, c] of [[0, 0.95], [1, 0.95], [0.05, 0], [0.05, 1], [-0.1, 0.9], [0.05, 1.2], [Number.NaN, 0.9], [0.05, Number.NaN]] as const) expect(() => zeroFailureSampleSize(p, c), `${p} ${c}`).toThrow(/strictly between 0 and 1/);
   });
-  it("the limits are 5 % at 95 %", () => {
-    expect(SAMPLING_LIMITS).toEqual({ maxDefectRate: 0.05, minConfidence: 0.95 });
+  it("the limits are 2 % at 95 %", () => {
+    expect(SAMPLING_LIMITS).toEqual({ maxDefectRate: 0.02, minConfidence: 0.95 });
   });
 });
 
@@ -60,13 +60,13 @@ describe("the seed and the sample", () => {
     const b = items(200);
     const s = reviewSheet("claims-x", b);
     expect(s.kind).toBe("eve-review-sheet");
-    expect(s.plan).toEqual({ maxDefectRate: 0.05, confidence: 0.95, batchSize: 200, sampleSize: 59 });
+    expect(s.plan).toEqual({ maxDefectRate: 0.02, confidence: 0.95, batchSize: 200, sampleSize: 149 });
     expect(s.seed).toBe(batchSeed(b));
-    expect(s.rows.map((r) => r.id)).toEqual(drawSample(b, 59, s.seed).map((i) => i.id));
+    expect(s.rows.map((r) => r.id)).toEqual(drawSample(b, 149, s.seed).map((i) => i.id));
     expect(s.rows.every((r) => r.verdict === "")).toBe(true);
     expect(s.reviewer).toBe("");
     expect(reviewSheet("claims-x", items(20)).plan.sampleSize).toBe(20); // a small batch is read in full
-    expect(reviewSheet("claims-x", b, 0.02, 0.95).plan.sampleSize).toBe(149);
+    expect(reviewSheet("claims-x", items(400), 0.01, 0.95).plan.sampleSize).toBe(299);
   });
 });
 
@@ -79,7 +79,7 @@ describe("judging a sheet", () => {
     expect(r.approval).toMatchObject({ kind: "eve-approvals", batchId: "claims-test-1", method: "sampled", reviewer: "owner", date: DAY, seed: batchSeed(b) });
     expect(r.approval.approvals).toHaveLength(200);
     expect(r.approval.approvals[0]).toEqual({ recordId: b[0]!.id, recordHash: b[0]!.hash });
-    expect(r.approval.sampled).toHaveLength(59);
+    expect(r.approval.sampled).toHaveLength(149);
     expect(r.approval.sampled.every((s) => s.verdict === "pass")).toBe(true);
   });
   it("calls a batch read in full a full review, and trims the reviewer", () => {
@@ -114,7 +114,7 @@ describe("judging a sheet", () => {
     expect(judgeSheet(s, gone, DAY)).toEqual({ ok: false, problems: [`${b[5]!.id} is no longer in the content store`] });
   });
   it("a sheet whose batch, seed or rows were changed by hand approves nothing", () => {
-    const b = items(80);
+    const b = items(200);
     const s = filled(b);
     const notDrawn = b.find((i) => !s.rows.some((r) => r.id === i.id))!;
     const swapped = { ...s, rows: [...s.rows.slice(1), { id: notDrawn.id, hash: notDrawn.hash, verdict: "pass" as const }] };
@@ -130,23 +130,23 @@ describe("judging a sheet", () => {
     const smaller = b.slice(1);
     const r = judgeSheet({ ...s, batch: smaller, plan: { ...s.plan, batchSize: smaller.length } }, current(b), DAY);
     expect(!r.ok && r.problems).toContain("the seed is not the one the batch gives: the batch was edited after the sheet was made");
-    expect(judgeSheet({ ...s, batch: [...b, b[0]!], plan: { ...s.plan, batchSize: 81 } }, current(b), DAY)).toMatchObject({ ok: false, problems: expect.arrayContaining(["the batch lists a record twice"]) });
+    expect(judgeSheet({ ...s, batch: [...b, b[0]!], plan: { ...s.plan, batchSize: 201 } }, current(b), DAY)).toMatchObject({ ok: false, problems: expect.arrayContaining(["the batch lists a record twice"]) });
   });
   it("a looser plan, or a sample size that does not follow from the plan, approves nothing", () => {
     const b = items(200);
     const loose = filled(b);
-    expect(judgeSheet({ ...loose, plan: { ...loose.plan, maxDefectRate: 0.1 } }, current(b), DAY)).toMatchObject({ ok: false, problems: ["the plan allows 0.1 bad records; at most 0.05 is accepted"] });
-    expect(judgeSheet({ ...loose, plan: { ...loose.plan, maxDefectRate: 0 } }, current(b), DAY)).toMatchObject({ ok: false, problems: ["the plan allows 0 bad records; at most 0.05 is accepted"] });
+    expect(judgeSheet({ ...loose, plan: { ...loose.plan, maxDefectRate: 0.05 } }, current(b), DAY)).toMatchObject({ ok: false, problems: ["the plan allows 0.05 bad records; at most 0.02 is accepted"] });
+    expect(judgeSheet({ ...loose, plan: { ...loose.plan, maxDefectRate: 0 } }, current(b), DAY)).toMatchObject({ ok: false, problems: ["the plan allows 0 bad records; at most 0.02 is accepted"] });
     expect(judgeSheet({ ...loose, plan: { ...loose.plan, confidence: 0.9 } }, current(b), DAY)).toMatchObject({ ok: false, problems: ["the plan's confidence is 0.9; at least 0.95 is required"] });
     expect(judgeSheet({ ...loose, plan: { ...loose.plan, confidence: 1 } }, current(b), DAY)).toMatchObject({ ok: false, problems: ["the plan's confidence is 1; at least 0.95 is required"] });
     expect(judgeSheet({ ...loose, plan: { ...loose.plan, batchSize: 199 } }, current(b), DAY)).toMatchObject({ ok: false, problems: ["the plan says 199 records but the batch lists 200"] });
     const fewer = { ...loose, plan: { ...loose.plan, sampleSize: 30 }, rows: loose.rows.slice(0, 30) };
     expect(judgeSheet(fewer, current(b), DAY)).toMatchObject({ ok: false, problems: ["the plan's sample size 30 does not follow from its defect rate and confidence"] });
-    // stricter is fine: 2 % at 95 % reads 149
-    const strict = filled(b, "pass", 0.02, 0.95);
+    // stricter is fine: 1 % at 95 % reads 299, so all 200 here
+    const strict = filled(b, "pass", 0.01, 0.95);
     expect(judgeSheet(strict, current(b), DAY).ok).toBe(true);
     // at the limits exactly is fine
-    expect(judgeSheet(filled(b, "pass", 0.05, 0.95), current(b), DAY).ok).toBe(true);
+    expect(judgeSheet(filled(b, "pass", 0.02, 0.95), current(b), DAY).ok).toBe(true);
   });
   it("needs a reviewer named by a role, never an address or a number", () => {
     const b = items(30);

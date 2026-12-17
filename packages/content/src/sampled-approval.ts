@@ -6,14 +6,14 @@ import { sha256Hex } from "@eve/schema";
  *
  * A person cannot read thousands of records one by one, but code can check what code can check (the record's schema, rights, hash, maths and numbers), and a person
  * can then read a random sample. With a zero-failure plan, if every record of a sample of n passes, the share of bad records in the batch is at most p with
- * confidence C, where n = ceil(ln(1 - C) / ln(1 - p)) (the success-run rule: 59 records for p = 5 % at C = 95 %). One failed record rejects the whole batch.
+ * confidence C, where n = ceil(ln(1 - C) / ln(1 - p)) (the success-run rule: 149 records for p = 2 % at C = 95 %). One failed record rejects the whole batch.
  *
  * Nobody chooses the sample: it is fixed by a hash of every record id and record hash of the batch, so it cannot be picked to avoid a weak record, and any
  * edit to any record of the batch draws another sample. An approval is tied to each record's hash (ADR 0031), so an edit after approval reopens that record.
  */
 
-/** The weakest plan the engine accepts: at most 5 % bad records, at 95 % confidence. A plan may be stricter, never looser. */
-export const SAMPLING_LIMITS = { maxDefectRate: 0.05, minConfidence: 0.95 } as const;
+/** The weakest plan the engine accepts: at most 2 % bad records, at 95 % confidence (the owner's choice, 2026-12-17, ADR 0134). A plan may be stricter, never looser. */
+export const SAMPLING_LIMITS = { maxDefectRate: 0.02, minConfidence: 0.95 } as const;
 
 /** The number of records to read so that a sample with no failure shows, with confidence `confidence`, that at most `maxDefectRate` of the batch is bad. */
 export function zeroFailureSampleSize(maxDefectRate: number, confidence: number): number {

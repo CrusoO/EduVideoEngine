@@ -1,6 +1,6 @@
 # ADR 0131: A story package without the video
 
-Status: Proposed, 2026-12-17 (written by an agent session on branch `feat/engine-package-only`, from `fix/engine-baseline`; the owner asked how to give a host the package without waiting for the video). Builds on ADR 0127 (the story package) and ADR 0130 (the request option). Touches no item of section 15 of the architecture. `docs/ENGINE_INTERFACE.md` gains contract 0.10 (additive).
+Status: Accepted, 2026-12-17: the owner asked the agent to decide ("do which I think is best") when offered accept or reject. Proposed the same day (written by an agent session on branch `feat/engine-package-only`, from `fix/engine-baseline`; the owner asked how to give a host the package without waiting for the video). Builds on ADR 0127 (the story package) and ADR 0130 (the request option). Touches no item of section 15 of the architecture. `docs/ENGINE_INTERFACE.md` gains contract 0.10 (additive).
 
 ## Context
 ADR 0130 makes the package after the render, so a host that wants only the package still waits for the MP4. The render is the slow part of a story job (ADR 0103, and the 90 s reference job of the speed research), and on a device the package replaces the video. The package needs only what the build stage writes: `story/page.html`, `story/timeline.json`, the voice clips and, with sidecar captions, `story/captions.vtt`.
