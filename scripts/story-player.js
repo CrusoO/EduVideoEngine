@@ -78,6 +78,7 @@
     gapMs: [],
     longGaps: 0,
     stalls: 0,
+    voiceStartMs: 0,
     maxDriftMs: 0,
     still: false,
     portrait: false,
@@ -87,6 +88,15 @@
   var audioMark = null; // { a: audio ms, w: wall ms } when the voice last started, to measure drift
   var lastAudioMs = -1;
   var lastAudioMoveAt = 0;
+  // the voice takes a moment to start after Play or a jump: that start-up is reported as "voice start", and only a stop after the voice has moved counts as a stall
+  var voiceFrom = 0; // the voice time asked for at the last Play or jump (ms)
+  var voiceAskedAt = 0; // the wall time of that ask
+  var voiceStarted = false;
+  function askVoice(fromMs) {
+    voiceFrom = fromMs;
+    voiceAskedAt = performance.now();
+    voiceStarted = false;
+  }
   function pct(list, p) {
     if (!list.length) return 0;
     var s = list.slice().sort(function (a, b) {
@@ -107,6 +117,7 @@
       fps: stats.gapMs.length ? +(1000 / pct(stats.gapMs, 0.5)).toFixed(1) : 0,
       longGaps: stats.longGaps,
       stalls: stats.stalls,
+      voiceStartMs: Math.round(stats.voiceStartMs),
       maxDriftMs: Math.round(stats.maxDriftMs),
       still: still,
       portrait: portrait,
@@ -119,7 +130,7 @@
     measureEl.textContent =
       "ready " + s.readyMs + " ms | voice " + s.voiceFile + (s.hasVoice ? "" : " (silent)") + "\n" +
       "draw p50 " + s.drawMsP50 + " p95 " + s.drawMsP95 + " max " + s.drawMsMax + " ms | " + s.fps + " fps | long gaps " + s.longGaps + "\n" +
-      "stalls " + s.stalls + " | drift max " + s.maxDriftMs + " ms | " + (s.still ? "still" : "moving") + (s.portrait ? " portrait" : " landscape") + "\n" +
+      "stalls " + s.stalls + " | voice start " + s.voiceStartMs + " ms | drift max " + s.maxDriftMs + " ms | " + (s.still ? "still" : "moving") + (s.portrait ? " portrait" : " landscape") + "\n" +
       "dpr " + s.device.dpr + " | screen " + s.device.screen + " | cores " + s.device.cores + " | memory " + s.device.memoryGb + " GB";
   }
 
@@ -200,7 +211,12 @@
     if (audioUsable && audio && !audio.paused) {
       var a = audio.currentTime * 1000;
       if (a !== lastAudioMs) {
-        if (lastAudioMs >= 0 && lastAudioMoveAt && now - lastAudioMoveAt > 250) stats.stalls++;
+        if (!voiceStarted) {
+          if (a - voiceFrom > 5) {
+            voiceStarted = true;
+            stats.voiceStartMs = Math.max(stats.voiceStartMs, now - voiceAskedAt);
+          }
+        } else if (lastAudioMoveAt && now - lastAudioMoveAt > 250) stats.stalls++;
         lastAudioMs = a;
         lastAudioMoveAt = now;
       }
@@ -256,6 +272,7 @@
     playBtn.setAttribute("aria-label", "Pause");
     if (audioUsable) {
       audio.currentTime = t / 1000;
+      askVoice(t);
       var p = audio.play();
       if (p && p.catch)
         p.catch(function () {
@@ -287,7 +304,10 @@
     t = Math.max(0, Math.min(Number(ms) || 0, total));
     startWall();
     audioMark = null;
-    if (audioUsable) audio.currentTime = t / 1000;
+    if (audioUsable) {
+      audio.currentTime = t / 1000;
+      askVoice(t);
+    }
     render();
     emit("seek");
   }
