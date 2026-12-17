@@ -42,7 +42,8 @@
     "packages/pipeline/scene/compose.ts",
     "packages/pipeline/job/story-closed-world.ts",
     "packages/pipeline/job/story-package.ts",
-    "packages/pipeline/program/program.ts"
+    "packages/pipeline/program/program.ts",
+    "packages/pipeline/rights/assets.ts"
   ],
   "vitest": {
     "configFile": "vitest.stryker.config.ts"
