@@ -132,6 +132,25 @@ describe("portrait (ADR 0132)", () => {
     await close(page);
   }, 120_000);
 
+  it("on a phone (a mobile profile) the page is laid out at the width of the screen, so the bar is at the bottom and the frame fills the width", async () => {
+    const pkg = buildPackage(old, SENT);
+    const page = await open(pkg.dir, "?measure=1", { viewport: { width: 393, height: 851 }, deviceScaleFactor: 2.75, isMobile: true, hasTouch: true });
+    expect(await page.evaluate(() => window.innerWidth)).toBe(393);
+    const bar = (await page.locator("#sp-bar").boundingBox())!;
+    expect(Math.round(bar.y + bar.height)).toBe(851);
+    const frameBox = (await page.locator("#frame").boundingBox())!;
+    expect(Math.round(frameBox.width)).toBe(393);
+    for (const id of ["#sp-play", "#sp-seek", "#sp-time", "#sp-still"]) {
+      const box = (await page.locator(id).boundingBox())!;
+      expect(box.x + box.width, id).toBeLessThanOrEqual(393);
+    }
+    // the measure panel sits below the picture, in the space under it, so the picture can be looked at while measuring
+    const panel = (await page.locator("#sp-measure").boundingBox())!;
+    expect(panel.y).toBeGreaterThanOrEqual(frameBox.y + frameBox.height - 1);
+    expect(panel.y + panel.height).toBeLessThanOrEqual(bar.y);
+    await close(page);
+  }, 120_000);
+
   it("held sideways, there is no caption panel and the frame is centred as before", async () => {
     const pkg = buildPackage(old, SENT);
     const page = await open(pkg.dir, "", { viewport: { width: 844, height: 390 } });
