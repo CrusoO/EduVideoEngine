@@ -115,7 +115,7 @@ const records: Array<Omit<ContentRecord, "hash">> = [
     ...base,
     id: "nn.claim.sum",
     kind: "conceptClaim",
-    text: "A neuron multiplies every pixel by its weight, adds the products, and then adds its bias.",
+    text: "A neuron multiplies every pixel by its weight, adds the products, and then adds its bias; this total is the first step in working out the neuron's activation.",
     expressions: {},
     claimMode: "grounded",
     importance: "core",

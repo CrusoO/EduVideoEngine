@@ -188,7 +188,7 @@
     {
       "id": "c.ohm.law",
       "conceptId": "phys.ohm",
-      "statement": "The current through a conductor is directly proportional to the potential difference across its ends, so V equals I times R with R constant.",
+      "statement": "The current through a conductor is directly proportional to the potential difference across its ends, so V equals I times R with R constant, as long as the temperature and other physical conditions stay the same.",
       "conditions": [
         "the temperature and other physical conditions stay the same"
       ],
@@ -282,7 +282,7 @@
     {
       "id": "c.res.cause",
       "conceptId": "phys.resistance",
-      "statement": "In a metal the moving charges collide with the atoms of the material and every collision holds the flow back, so a longer or thinner wire has more resistance.",
+      "statement": "A longer wire has more resistance and a thicker wire has less; a picture that helps is the moving charges bumping into the atoms of the metal, with a longer or thinner wire giving more bumps.",
       "conditions": [
         "in a metal conductor"
       ],

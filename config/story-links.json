@@ -1,0 +1,21 @@
+{
+  "_comment": "Closed-world check (ADR 0126): the exact connector phrases a story sentence may carry as [link] instead of an approved claim, by locale. A phrase must assert nothing: it only moves the viewer along. Compared by its words, not by capitals or punctuation. Written by the engineer session, NOT yet reviewed by the owner; no story passes the check with a phrase that is not here, so an empty list means every sentence needs a claim. Hindi and Nepali stay empty until a native reviewer approves a list (owner decision 11 Nov 2026).",
+  "en-IN": [
+    "Now watch this.",
+    "Watch closely.",
+    "Look at this.",
+    "Now look at this one.",
+    "Let's look again.",
+    "Let's try it.",
+    "Let's find out.",
+    "Here we go.",
+    "Here is the idea.",
+    "Now let's see.",
+    "So what happens next?",
+    "Now try it yourself.",
+    "Think about it for a moment.",
+    "Ready?"
+  ],
+  "hi-IN": [],
+  "ne-NP": []
+}

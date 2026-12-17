@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ExprSchema } from "./expr";
+import { COLOR_NAMES, LEGACY_SPEC_VERSION } from "./names";
 
 /** The closed component registry (v1). A scene may only instantiate these; props are validated per component later. */
 export const COMPONENT_NAMES = [
@@ -24,8 +25,7 @@ export type ComponentName = z.infer<typeof ComponentName>;
 
 const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/, "ids are letters, digits and _ . : -");
 
-/** The closed colour palette of the stage (ADR 0019). A bundle names colours; the theme owns the hex values. */
-export const COLOR_NAMES = ["blue", "yellow", "green", "red", "purple"] as const;
+/** The closed colour palette of the stage (ADR 0019): COLOR_NAMES, in names.ts. A bundle names colours; the theme owns the hex values. */
 export const ColorName = z.enum(COLOR_NAMES);
 export type ColorName = z.infer<typeof ColorName>;
 
@@ -35,7 +35,6 @@ export const BEAT_KINDS = ["predict", "explore", "explain", "worked", "check"] a
  * Spec versions. 1.0.0 is the pinned legacy shape; 2.0.0 is the CO-2 pedagogy layer (ADR 0030); 2.1.0 is additive (ADR 0053): two more claim kinds
  * (`satisfied-by`, `product-of-roots`) and nothing else in the bundle. A bundle follows exactly one. A 2.0.0 bundle stays valid and keeps its hashes.
  */
-export const LEGACY_SPEC_VERSION = "1.0.0";
 export const SPEC_VERSION = "2.0.0";
 export const SPEC_VERSION_2_1 = "2.1.0";
 /** Spec 2.2.0 is additive (ADR 0067): `carryFrom` on a component instance, an object that stays on screen from the previous scene. */

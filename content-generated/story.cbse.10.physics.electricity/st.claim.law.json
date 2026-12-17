@@ -5,7 +5,7 @@
   "approvalStatus": "draft",
   "id": "st.claim.law",
   "kind": "conceptClaim",
-  "text": "The current through a conductor is directly proportional to the potential difference across its ends, so V equals I times R with R constant.",
+  "text": "The current through a conductor is directly proportional to the potential difference across its ends, so V equals I times R with R constant, as long as the temperature and other physical conditions stay the same.",
   "expressions": {},
   "claimMode": "grounded",
   "exprRefs": [
@@ -21,5 +21,5 @@
     "st.claim.cause"
   ],
   "sourceNote": "Written for this project as claim c.ohm.law of the Ohm's law story (ADR 0085); its statements are claims of the knowledge base (mock content, ADR 0080).",
-  "hash": "bf19dd38e3241ff5cfeda3b04e9fa169064fa1efd4faeaa97ba2180a826fe572"
+  "hash": "d4e70b458c85837af6adad5ad72840b7047508b0417f9274f5706104bd024c86"
 }

@@ -18,6 +18,7 @@
     "packages/content/src/derive.ts",
     "packages/content/src/answer.ts",
     "packages/content/src/validate.ts",
+    "packages/content/src/sampled-approval.ts",
     "packages/gates/src/g1-coherence.ts",
     "packages/gates/src/g2-delivery.ts",
     "packages/gates/src/g3-active-visual.ts",
@@ -39,7 +40,12 @@
     "packages/pipeline/lesson/sentences.ts",
     "packages/pipeline/script/index.ts",
     "packages/pipeline/script/meaning.ts",
-    "packages/pipeline/scene/compose.ts"
+    "packages/pipeline/scene/compose.ts",
+    "packages/pipeline/job/story-closed-world.ts",
+    "packages/pipeline/job/story-package.ts",
+    "packages/pipeline/job/story-serve.ts",
+    "packages/pipeline/program/program.ts",
+    "packages/pipeline/rights/assets.ts"
   ],
   "vitest": {
     "configFile": "vitest.stryker.config.ts"

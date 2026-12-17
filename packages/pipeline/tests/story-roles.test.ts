@@ -21,10 +21,14 @@ describe("a story that names no role is built exactly as before (ADR 0114)", () 
     expect(sha(JSON.stringify([storyQA(clean.story!), placedQA(placed)]))).toBe("954d67c1b65b1de6b0769fcc7708006739b014d8dec7b127a042560f7841b401");
   });
   it("draws to the same page in every style", () => {
-    expect(sha(norm(storyPageHtml(placed, "whiteboard", {}, runtime, "x")))).toBe("19f478f764bb0dbff54138b0fb723a917a4b03ee9e6e53ab894589bebbfd19be");
-    expect(sha(norm(storyPageHtml(placed, "dark", {}, runtime, "x")))).toBe("249c9c8ad62eb8a10c28fec9cfbec1be76605da3f92e0d0c1a8935d617686c00");
-    expect(sha(norm(storyPageHtml(placed, "whiteboard", {}, runtime, "x", { visualStyle: "animated", chrome: "none", font: "atkinson", locale: "hi-IN" })))).toBe("8c5cd44840270da2655357ba0bc47c8b655889028e9bf8087dff01a38a81efd2");
-    expect(sha(norm(storyPageHtml(placed, "whiteboard", {}, runtime, "x", { captions: "none" })))).toBe("3ec93f980276a3eb6aaf740f1c20705b2cc9077fc00052897a6176207335ba54");
+    // Re-pinned 2026-12-17 (engine baseline repair). The page embeds scripts/story-runtime.js, so a runtime edit moves every page hash even when no story uses it.
+    // Checked, not assumed: rendered with the runtime from the old pin commit (5605eb3), pins 1, 2 and 4 below come out exactly as before, so the runtime change is what moved them.
+    // That change is commit 9d2711f (ADR 0122): 36 added lines, all in new `object3d` branches (and `|| kind === "object3d"` in one early return), so a story with no 3D object draws as before.
+    // The animated Hindi page (pin 3) had moved earlier for two deliberate page changes: the local Devanagari font (41be0f6, ADR 0120) and no Google Fonts link for the bundled Atkinson face (4c08cef).
+    expect(sha(norm(storyPageHtml(placed, "whiteboard", {}, runtime, "x")))).toBe("18e8dfe3ceb3817e8a84197a4ce26c0d825bc7f9cafe74567023db7f209ff2db");
+    expect(sha(norm(storyPageHtml(placed, "dark", {}, runtime, "x")))).toBe("a8b3e5b330ef23e97555b30b3e534c15d45018a24bcc7c1a3e30faa7e055224b");
+    expect(sha(norm(storyPageHtml(placed, "whiteboard", {}, runtime, "x", { visualStyle: "animated", chrome: "none", font: "atkinson", locale: "hi-IN" })))).toBe("744f0eb538da15525bfca8e3704f94e909cc17b5a2e86d74fa9634d8c8086b25");
+    expect(sha(norm(storyPageHtml(placed, "whiteboard", {}, runtime, "x", { captions: "none" })))).toBe("6e4b33da4ba9f578eeb2e392549c5309356c75c7bc82b05b734f48ab37d81bd0");
     expect(storyPageHtml(placed, "whiteboard", {}, runtime, "x")).not.toContain("role_");
   });
 });
