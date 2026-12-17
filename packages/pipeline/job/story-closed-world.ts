@@ -9,6 +9,7 @@
  * What it cannot do: it does not prove a sentence is a fair reading of its claim (a person reads that once, when the claim is approved), and it does not
  * check the pictures (the strict gates of ADR 0118 do that). A word that is not a number is not compared with the claim.
  */
+import lexiconJson from "../build/spoken-math/lexicon.json";
 
 export type ClosedWorldSentence = { text: string; ref?: string; link?: true };
 export type ClosedWorldStory = { scenes: ReadonlyArray<{ sentences: ReadonlyArray<ClosedWorldSentence> }> };
@@ -34,46 +35,143 @@ export function normalisePhrase(s: string): string {
     .trim();
 }
 
-const UNITS: ReadonlyMap<string, number> = new Map(Object.entries({ zero: 0, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 }));
-/** The words that may follow a tens word to make one number ("twenty five", "twenty one"). */
-const ONES: ReadonlyMap<string, number> = new Map(Object.entries({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 }));
-const TENS: ReadonlyMap<string, number> = new Map(Object.entries({ twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }));
+type Lexicon = {
+  numbers: { hi: { ones: string[]; hundred: string; thousand: string; lakh: string; crore: string }; ne: { ones: string[]; hundred: string; thousand: string; lakh: string; crore: string }; en: { ones: string[]; tens: string[] } };
+  translit: { words: Record<string, string> };
+};
+const LEX = lexiconJson as unknown as Lexicon;
+
+/** What one word is worth in a number. `small` is a whole number below 100 said as one word; `tens` and `ones` are English parts that may join ("twenty five"); `scale` multiplies. */
+type NumberWord = { kind: "small" | "tens" | "ones" | "scale"; n: number; ambiguous?: true };
 
 /**
- * Every number a sentence says, in order: digits ("12", "3.5", "1,000") and English number words ("six", "twenty-five", "two hundred").
- * The word "one" alone is not read as a number, because it is also a pronoun ("one of the balls"); "one" counts after a tens word ("twenty one") and before
- * "hundred" ("one hundred"). Fractions in words ("half") and ordinals ("second") are not read. These limits are in ADR 0126.
+ * The comparison form of a Devanagari word, so the spellings a writer may use meet the spelling of the lexicon: no nukta, candrabindu as anusvara, long i and u as short,
+ * and a nasal consonant with a virama before another consonant as anusvara (पन्द्रह and पंद्रह, हज़ार and हजार, बाईस and बाइस, करोड़ and करोड). A Latin word is lower-cased.
+ */
+export function numberWordKey(word: string): string {
+  return word
+    .toLowerCase()
+    .replace(/\u093C/g, "")
+    .replace(/\u0901/g, "\u0902")
+    .replace(/\u0940/g, "\u093F")
+    .replace(/\u0908/g, "\u0907")
+    .replace(/\u0942/g, "\u0941")
+    .replace(/\u090A/g, "\u0909")
+    .replace(/[\u0919\u091E\u0923\u0928\u092E]\u094D(?=[\u0915-\u0939])/g, "\u0902");
+}
+
+/**
+ * Every number word the reader knows, by comparison form, built on each call from the spoken-maths lexicon (ADR 0106), the same table the Hindi and Nepali voice reads digits
+ * with, so a number the voice can say is a number this check can read (ADR 0133). English words in Latin letters and in Devanagari letters ("फ़ाइव") come from the same file.
+ * Ambiguous words are read only before a scale word: "one" and "एक" (also "a"), "वन" (also "forest") and Nepali "छ" (also "is"). "सेवन" (seven, and also "intake") is read
+ * as 7: the voice says 7 that way, and a false alarm is safer than a number nobody checked.
+ */
+export function closedWorldNumberWords(): Map<string, NumberWord> {
+  const m = new Map<string, NumberWord>();
+  const put = (w: string | undefined, v: NumberWord): void => {
+    if (w) m.set(numberWordKey(w), v);
+  };
+  const en = LEX.numbers.en;
+  const tr = LEX.translit.words;
+  en.ones.forEach((w, n) => {
+    const v: NumberWord = n >= 1 && n <= 9 ? { kind: "ones", n } : { kind: "small", n };
+    put(w, v);
+    put(tr[w], v);
+  });
+  en.tens.forEach((w, i) => {
+    put(w, { kind: "tens", n: i * 10 });
+    put(tr[w], { kind: "tens", n: i * 10 });
+  });
+  for (const t of [LEX.numbers.hi, LEX.numbers.ne]) {
+    t.ones.forEach((w, n) => put(w, { kind: "small", n }));
+    put(t.hundred, { kind: "scale", n: 100 });
+    put(t.thousand, { kind: "scale", n: 1000 });
+    put(t.lakh, { kind: "scale", n: 1e5 });
+    put(t.crore, { kind: "scale", n: 1e7 });
+  }
+  const scales: Array<[string, number]> = [["hundred", 100], ["thousand", 1000], ["lakh", 1e5], ["crore", 1e7], ["million", 1e6], ["billion", 1e9]];
+  for (const [w, n] of scales) {
+    put(w, { kind: "scale", n });
+    put(tr[w], { kind: "scale", n });
+  }
+  put("छः", { kind: "small", n: 6 }); // the Hindi six written with a visarga
+  for (const w of ["one", tr["one"], LEX.numbers.hi.ones[1], LEX.numbers.ne.ones[1]]) {
+    const k = numberWordKey(w ?? "");
+    const v = m.get(k);
+    if (v) m.set(k, { ...v, ambiguous: true });
+  }
+  const six = numberWordKey(LEX.numbers.ne.ones[6] ?? "");
+  if (m.get(six)?.n === 6) m.set(six, { kind: "small", n: 6, ambiguous: true });
+  return m;
+}
+
+/**
+ * Every number a sentence says, in order: digits ("12", "3.5", "1,000", the Indian "1,00,000", Devanagari "१२"), and number words in English, Hindi and Nepali
+ * ("six", "twenty-five", "two hundred", "दो हज़ार पाँच सौ", "तीन लाख", "2 lakh"). Words join into one number only when nothing but spaces or a hyphen sits between them
+ * ("twenty, five" is two numbers, and "seven hundred and twelve" is 700 and 12). A scale word alone is one of it ("सौ", "a hundred": 100); an ambiguous word alone
+ * is not read (see `closedWorldNumberWords`). Fractions in words, decimals in words and ordinals are not read. These limits are in ADR 0126 and 0133.
  */
 export function numbersIn(text: string): number[] {
-  // a token is a number (digits) or a lower-case word; "twenty-five" is the two words twenty and five.
-  // Words join into one number only when nothing but spaces or a hyphen sits between them ("twenty, five" is two numbers).
-  const matches = [...text.matchAll(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|[A-Za-z]+/g)];
-  const tokens: Array<number | string> = matches.map((m): number | string => (/^\d/.test(m[0]) ? Number(m[0].replace(/,/g, "")) : m[0].toLowerCase()));
-  const joined = (i: number): boolean => i + 1 < matches.length && /^[\s-]+$/.test(text.slice(matches[i]!.index! + matches[i]![0].length, matches[i + 1]!.index!));
+  const words = closedWorldNumberWords();
+  const plain = text.replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966)); // Devanagari digits, one unit each, so every index stays
+  const matches = [...plain.matchAll(/\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|[A-Za-z]+|[\u0900-\u0963\u0970-\u097F]+/g)];
+  const joined = (i: number): boolean => i + 1 < matches.length && /^[\s-]+$/.test(plain.slice(matches[i]!.index! + matches[i]![0].length, matches[i + 1]!.index!));
   const out: number[] = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const tk = tokens[i]!;
-    if (typeof tk === "number") {
-      out.push(tk);
-      continue;
+  // one run of number tokens joined by spaces or hyphens, read as the Indian and English systems say numbers: [crore] [lakh] [thousand] [hundred] [below 100]
+  let total = 0;
+  let cur = 0;
+  let open = false; // the last item was a value below 100 (or digits), so another one starts a new number
+  let started = false;
+  let onlyAmbiguous = false; // set by the first value of a number
+  let lastScale = Infinity;
+  const flush = (): void => {
+    if (started && !onlyAmbiguous) out.push(total + cur);
+    total = 0;
+    cur = 0;
+    open = false;
+    started = false;
+    lastScale = Infinity;
+  };
+  const value = (n: number, ambiguous: boolean): void => {
+    if (open) flush();
+    if (!started) onlyAmbiguous = ambiguous; // after a scale word it is already false
+    cur += n;
+    open = true;
+    started = true;
+  };
+  for (let i = 0; i < matches.length; i++) {
+    const tk = matches[i]![0];
+    if (/^\d/.test(tk)) value(Number(tk.replace(/,/g, "")), false);
+    else {
+      const w = words.get(numberWordKey(tk));
+      if (!w) {
+        flush();
+        continue;
+      }
+      if (w.kind === "tens") {
+        const next = joined(i) ? words.get(numberWordKey(matches[i + 1]![0])) : undefined;
+        if (next?.kind === "ones") {
+          value(w.n + next.n, false);
+          i++;
+        } else value(w.n, false);
+      } else if (w.kind === "scale") {
+        if (w.n === 100) {
+          if (started && !open) flush(); // "two hundred hundred": a new number
+          cur = (open ? cur : 1) * 100;
+        } else {
+          const base = started ? cur : 1;
+          total = w.n > lastScale ? (total + base) * w.n : total + base * w.n;
+          cur = 0;
+          lastScale = w.n;
+        }
+        started = true;
+        onlyAmbiguous = false;
+        open = false;
+      } else value(w.n, w.ambiguous === true);
     }
-    const nextW = joined(i) && typeof tokens[i + 1] === "string" ? (tokens[i + 1] as string) : undefined;
-    let n: number;
-    if (tk === "one") {
-      if (nextW !== "hundred") continue; // a lone "one" is a pronoun
-      n = 1;
-    } else if (UNITS.has(tk)) n = UNITS.get(tk)!;
-    else if (TENS.has(tk)) {
-      const unit = ONES.get(nextW ?? "");
-      n = TENS.get(tk)! + (unit ?? 0);
-      if (unit !== undefined) i++;
-    } else continue;
-    if (joined(i) && tokens[i + 1] === "hundred") {
-      n *= 100;
-      i++;
-    }
-    out.push(n);
+    if (!joined(i)) flush();
   }
+  flush();
   return out;
 }
 
