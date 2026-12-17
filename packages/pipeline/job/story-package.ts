@@ -84,13 +84,19 @@ const PLAYER_CSS = `html,body{width:100%!important;height:100%!important;overflo
 #sp-cap-credit{margin:16px 0 0;font:12px system-ui,sans-serif;color:#8d97a8}
 @media (max-width:560px){#sp-bar{gap:8px;padding:0 8px}#sp-credit{display:none}#sp-time{min-width:0}#sp-play{min-width:64px}}
 #sp-measure{display:none;position:fixed;left:8px;top:8px;margin:0;padding:8px 10px;max-width:calc(100% - 16px);white-space:pre-wrap;background:rgba(0,0,0,.78);color:#9cf59c;font:12px/1.4 ui-monospace,monospace;z-index:100001;pointer-events:none}
+@media (orientation:portrait){#sp-measure{top:auto;bottom:64px}}
 #sp-seek{flex:1;min-height:44px}
 #sp-time{min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
 #sp-credit{max-width:30%;font-size:12px;color:#8d97a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;
 
+export const VIEWPORT_TAG = '<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">';
+
 /** Puts the player into a page that draws a story: its styles, its controls, the voice choice, and the script. The page must end with </body> and hold the frame. */
-export function injectPlayer(html: string, shell: string, credit: string): string {
-  if (!html.includes('id="frame"')) throw new Error("the page has no frame to play");
+export function injectPlayer(source: string, shell: string, credit: string): string {
+  if (!source.includes('id="frame"')) throw new Error("the page has no frame to play");
+  // without this tag a phone lays the page out about 980 px wide and shrinks it; and without minimum-scale=1 it zooms out to fit the 1920 px frame before the player has scaled it, so the controls end up far below the picture (found in the first phone-profile browser test)
+  if (!source.includes("<head>")) throw new Error("the page has no <head> to put the viewport tag in");
+  const html = source.replace("<head>", `<head>${VIEWPORT_TAG}`);
   const end = html.lastIndexOf("</body>");
   if (end < 0) throw new Error("the page has no </body> to put the player before");
   const cfg = `<script>window.__STORY_PLAYER=${embedJson({ audio: VOICE_FILES.map((f) => ({ src: f.src, type: f.type })) })};</script>`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STORY_PACKAGE_BUDGET_BYTES, buildManifest, checkPackage, injectPlayer, playerMarkup, rewriteForPackage, packageSha256, slimKatexCss, type PackageManifest } from "../index";
+import { STORY_PACKAGE_BUDGET_BYTES, VIEWPORT_TAG, buildManifest, checkPackage, injectPlayer, playerMarkup, rewriteForPackage, packageSha256, slimKatexCss, type PackageManifest } from "../index";
 
 const bytes = (s: string): Uint8Array => Buffer.from(s, "utf8");
 const PAGE = '<!doctype html><html><head><style>@font-face{src:url("file:///C:/x/fonts/inter-latin-400.woff2") format("woff2")}</style><link rel="stylesheet" href="file:///C:/x/node_modules/katex/dist/katex.min.css"></head><body><svg xmlns="http://www.w3.org/2000/svg"></svg><div id="frame"></div></body></html>';
@@ -52,9 +52,17 @@ describe("the player in the page", () => {
     expect(out.match(/<\/script>/g)!.length).toBe(2);
     expect(out).toContain("Voice: &quot;a&quot; &lt;b&gt; &amp; c");
   });
-  it("refuses a page with no frame or no end of body", () => {
-    expect(() => injectPlayer("<body></body>", SHELL, "c")).toThrow("no frame");
-    expect(() => injectPlayer('<div id="frame"></div>', SHELL, "c")).toThrow("no </body>");
+  it("tells a phone to lay the page out at the width of its screen: the viewport tag is the first thing in the head, once", () => {
+    expect(VIEWPORT_TAG).toBe('<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">');
+    const out = injectPlayer(PAGE, SHELL, "c");
+    expect(out.match(/name="viewport"/g)!.length).toBe(1);
+    expect(out.indexOf("<head>" + VIEWPORT_TAG)).toBeGreaterThan(-1);
+    expect(out.indexOf(VIEWPORT_TAG)).toBeLessThan(out.indexOf("</head>"));
+  });
+  it("refuses a page with no frame, no head or no end of body", () => {
+    expect(() => injectPlayer("<head></head><body></body>", SHELL, "c")).toThrow("no frame");
+    expect(() => injectPlayer('<head></head><div id="frame"></div>', SHELL, "c")).toThrow("no </body>");
+    expect(() => injectPlayer('<div id="frame"></div></body>', SHELL, "c")).toThrow("no <head>");
   });
   it("names the controls for a screen reader", () => {
     const m = playerMarkup("c");
@@ -207,14 +215,14 @@ describe("exact words and edges of the package code", () => {
     expect(checkPackage(lookalike.manifest, lookalike.files).map((p) => p.code)).toEqual(["page_network"]);
   });
   it("puts the player before the last </body> only, leaving the rest of the page as it was", () => {
-    const html = '<html><body><p>text</p><div id="frame"></div><!-- </body> --></body></html>';
+    const html = '<html><head></head><body><p>text</p><div id="frame"></div><!-- </body> --></body></html>';
     const out = injectPlayer(html, "S();", "c");
     const at = out.indexOf("<style>html,body{");
-    expect(out.slice(0, at)).toBe('<html><body><p>text</p><div id="frame"></div><!-- </body> -->');
+    expect(out.slice(0, at)).toBe("<html><head>" + VIEWPORT_TAG + '</head><body><p>text</p><div id="frame"></div><!-- </body> -->');
     expect(out.endsWith("</body></html>")).toBe(true);
     expect(out.indexOf("S();")).toBeGreaterThan(at);
-    expect(injectPlayer('</body><div id="frame">', "S();", "c")).toContain('</body><div id="frame">'.slice(0, 7)); // an end of body at the very start is still found
-    expect(() => injectPlayer('<div id="frame"></body>'.replace("<div", "<div"), "S();", "c")).not.toThrow();
+    expect(injectPlayer('<head></head></body><div id="frame">', "S();", "c")).toContain('</body><div id="frame">'.slice(0, 7)); // an end of body at the very start is still found
+    expect(() => injectPlayer('<head></head><div id="frame"></body>', "S();", "c")).not.toThrow();
   });
   it("cuts only the .woff and .ttf alternatives, in any quoting, and lists only fonts under fonts/", () => {
     const css = '@font-face{src:url("fonts/A.woff2") format("woff2"),url("fonts/A.woff") format("woff"),url( fonts/A.ttf) format("truetype")}@font-face{src:url(\'fonts/B.woff2\') format(\'woff2\')}@font-face{src:url(other/C.woff2) format("woff2")}';

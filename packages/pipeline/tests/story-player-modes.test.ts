@@ -132,6 +132,25 @@ describe("portrait (ADR 0132)", () => {
     await close(page);
   }, 120_000);
 
+  it("on a phone (a mobile profile) the page is laid out at the width of the screen, so the bar is at the bottom and the frame fills the width", async () => {
+    const pkg = buildPackage(old, SENT);
+    const page = await open(pkg.dir, "?measure=1", { viewport: { width: 393, height: 851 }, deviceScaleFactor: 2.75, isMobile: true, hasTouch: true });
+    expect(await page.evaluate(() => window.innerWidth)).toBe(393);
+    const bar = (await page.locator("#sp-bar").boundingBox())!;
+    expect(Math.round(bar.y + bar.height)).toBe(851);
+    const frameBox = (await page.locator("#frame").boundingBox())!;
+    expect(Math.round(frameBox.width)).toBe(393);
+    for (const id of ["#sp-play", "#sp-seek", "#sp-time", "#sp-still"]) {
+      const box = (await page.locator(id).boundingBox())!;
+      expect(box.x + box.width, id).toBeLessThanOrEqual(393);
+    }
+    // the measure panel sits below the picture, in the space under it, so the picture can be looked at while measuring
+    const panel = (await page.locator("#sp-measure").boundingBox())!;
+    expect(panel.y).toBeGreaterThanOrEqual(frameBox.y + frameBox.height - 1);
+    expect(panel.y + panel.height).toBeLessThanOrEqual(bar.y);
+    await close(page);
+  }, 120_000);
+
   it("held sideways, there is no caption panel and the frame is centred as before", async () => {
     const pkg = buildPackage(old, SENT);
     const page = await open(pkg.dir, "", { viewport: { width: 844, height: 390 } });
@@ -160,6 +179,93 @@ describe("measure mode (ADR 0132)", () => {
     expect(["voice.opus", "voice.m4a", "none"]).toContain(s.voiceFile);
     expect(Object.keys(s.canPlay as object).sort()).toEqual(["voice.m4a", "voice.opus"]);
     expect(await page.locator("#sp-measure").textContent()).toMatch(/^ready \d+ ms/);
+    expect(await page.locator("#sp-measure").textContent()).toMatch(/stalls \d+ \| voice start \d+ ms/);
+    expect(typeof s.voiceStartMs).toBe("number");
+    await close(page);
+  }, 120_000);
+
+  // the voice clock is replaced by one the test moves, so a late start, a freeze and a jump are exact
+  type Voice = { run(): void; freeze(): void };
+  async function openWithFakeVoice(dir: string): Promise<Page> {
+    const context = await browser.newContext({ viewport: { width: 1920, height: 1136 } });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      const Real = window.Audio;
+      const w = window as unknown as { __voice: Voice };
+      const Fake = function (this: unknown, ...args: ConstructorParameters<typeof Audio>): HTMLAudioElement {
+        const el = new Real(...args);
+        let base = 0;
+        let since = performance.now();
+        let frozen = true;
+        Object.defineProperty(el, "currentTime", {
+          get: () => (frozen ? base : base + performance.now() - since) / 1000,
+          set: (v: number) => {
+            base = v * 1000;
+            since = performance.now();
+          },
+        });
+        w.__voice = {
+          run: () => {
+            if (frozen) since = performance.now();
+            frozen = false;
+          },
+          freeze: () => {
+            if (!frozen) base += performance.now() - since;
+            frozen = true;
+          },
+        };
+        return el;
+      } as unknown as typeof Audio;
+      Fake.prototype = Real.prototype;
+      window.Audio = Fake;
+    });
+    await page.goto(pathToFileURL(resolve(dir, "index.html")).href + "?measure=1");
+    await page.waitForFunction(() => typeof (window as unknown as Partial<P>).StoryPlayer === "object");
+    return page;
+  }
+  const voice = (page: Page, what: "run" | "freeze"): Promise<void> => page.evaluate((w) => (window as unknown as { __voice: Voice }).__voice[w](), what);
+  const stat = (page: Page, key: string): Promise<number> => page.evaluate((k) => (window as unknown as P).StoryPlayer.getStats()[k] as number, key);
+
+  it("a voice that is slow to start is reported as the voice start, not as a stall", async () => {
+    const pkg = buildPackage(old, SENT);
+    const page = await openWithFakeVoice(pkg.dir);
+    await page.click("#sp-play");
+    await page.waitForTimeout(500); // playing, but the voice clock has not moved yet
+    await voice(page, "run");
+    await page.waitForTimeout(600);
+    expect(await stat(page, "stalls")).toBe(0);
+    expect(await stat(page, "voiceStartMs")).toBeGreaterThanOrEqual(450);
+    expect(await page.locator("#sp-measure").textContent()).toMatch(/voice start \d{3,4} ms/);
+    await close(page);
+  }, 120_000);
+
+  it("a voice that stops moving for more than 250 ms after it has started is a stall", async () => {
+    const pkg = buildPackage(old, SENT);
+    const page = await openWithFakeVoice(pkg.dir);
+    await page.click("#sp-play");
+    await voice(page, "run");
+    await page.waitForTimeout(500);
+    expect(await stat(page, "stalls")).toBe(0);
+    await voice(page, "freeze");
+    await page.waitForTimeout(600);
+    await voice(page, "run");
+    await page.waitForTimeout(400);
+    expect(await stat(page, "stalls")).toBe(1);
+    await close(page);
+  }, 120_000);
+
+  it("a jump while playing starts the voice again: a slow restart after it is not a stall", async () => {
+    const pkg = buildPackage(old, SENT);
+    const page = await openWithFakeVoice(pkg.dir);
+    await page.click("#sp-play");
+    await voice(page, "run");
+    await page.waitForTimeout(400);
+    await voice(page, "freeze");
+    await seek(page, 1000);
+    await page.waitForTimeout(500);
+    await voice(page, "run");
+    await page.waitForTimeout(500);
+    expect(await stat(page, "stalls")).toBe(0);
     await close(page);
   }, 120_000);
 
