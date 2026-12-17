@@ -80,4 +80,11 @@ describe("options.storyPackage is read and keyed as a request without it (ADR 01
     const all = LessonRequest.parse({ ...raw, options: { qa: "strict", closedWorld: true, storyPackage: true } });
     expect([all.options.qa, all.options.closedWorld, all.options.storyPackage]).toEqual(["strict", true, true]);
   });
+  it('"only" (ADR 0131) is accepted, keeps the build key, and its near misses are refused', () => {
+    const only = LessonRequest.parse({ ...raw, options: { storyPackage: "only", closedWorld: true } });
+    expect(only.options.storyPackage).toBe("only");
+    // the same build key as true and as no option: a later request without "only" reuses the build and only renders
+    expect(stageKey("build", { options: storyOutputOptions(only.options) })).toBe(stageKey("build", { options: storyOutputOptions(LessonRequest.parse(raw).options) }));
+    for (const bad of ["Only", "ONLY", "only ", "package", "video", ["only"]]) expect(LessonRequest.safeParse({ ...raw, options: { storyPackage: bad } }).success, JSON.stringify(bad)).toBe(false);
+  });
 });

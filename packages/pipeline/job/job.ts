@@ -67,8 +67,12 @@ export const LessonRequest = z
         qa: z.enum(["strict"]).optional(),
         /** Story jobs (ADR 0126): `true` runs the closed-world check: every sentence must carry a [claim id] of an approved claim in the content store or a [link] from the approved connector phrases (config/story-links.json), and a number a sentence says must be one its claim holds. A failure ends the job as qa_failed before the render. Left out, the story is built as before. It is not part of any build key: it changes no frame. */
         closedWorld: z.literal(true).optional(),
-        /** Story jobs (ADR 0130): `true` also writes the story package (ADR 0127) beside the video: a folder `story-package/` of static files that plays the story on a device. It changes no frame and no sound, so it is in no key; `false` and any other value are refused. */
-        storyPackage: z.literal(true).optional(),
+        /**
+         * Story jobs (ADR 0130, 0131): `true` also writes the story package (ADR 0127) beside the video: a folder `story-package/` of static files that plays the story on a device.
+         * `"only"` writes the package and no video: the render and the checks of the MP4 are skipped, and every check before the render still runs. A later request without
+         * "only" reuses the build and only renders. It changes no frame and no sound, so it is in no key; `false` and any other value are refused.
+         */
+        storyPackage: z.union([z.literal(true), z.literal("only")]).optional(),
         /**
          * Story jobs (ADR 0121): how the video is rendered. `profile` is "standard" (left out: the output is exactly what it was) or "fast" (drafts and low-end machines: a 1280 by 720
          * picture, x264 preset veryfast at crf 23, frames piped to the encoder). `pageReadyTimeoutMs` (30000 to 180000, default 30000) is how long the render browser waits for the story
