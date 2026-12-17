@@ -63,3 +63,21 @@ describe("options.closedWorld is read and keyed as a request without it (ADR 012
     expect(stageKey("build", { options: storyOutputOptions(both.options) })).toBe(KEY);
   });
 });
+
+describe("options.storyPackage is read and keyed as a request without it (ADR 0130)", () => {
+  const raw = { requestId: "guard-request-1", idempotencyKey: "guard-key-0001", curriculum: { board: "CBSE", grade: 8, subject: "maths" }, story: { title: "A title", scenes: [{ heading: "h", sentences: ["One sentence here."], visuals: [] }] } };
+  it("a request without it has no storyPackage field", () => {
+    const req = LessonRequest.parse(raw);
+    expect("storyPackage" in req.options).toBe(false);
+  });
+  it("true is accepted and leaves the build key alone; any other value is refused", () => {
+    const on = LessonRequest.parse({ ...raw, options: { storyPackage: true } });
+    expect(on.options.storyPackage).toBe(true);
+    expect(stageKey("build", { options: storyOutputOptions(on.options) })).toBe(stageKey("build", { options: storyOutputOptions(LessonRequest.parse(raw).options) }));
+    for (const bad of [false, "true", 1, null]) expect(LessonRequest.safeParse({ ...raw, options: { storyPackage: bad } }).success, String(bad)).toBe(false);
+  });
+  it("can be set with the closed-world check and strict QA", () => {
+    const all = LessonRequest.parse({ ...raw, options: { qa: "strict", closedWorld: true, storyPackage: true } });
+    expect([all.options.qa, all.options.closedWorld, all.options.storyPackage]).toEqual(["strict", true, true]);
+  });
+});

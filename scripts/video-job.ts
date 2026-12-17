@@ -53,18 +53,20 @@ const emit = (stage: JobEvent["stage"], status: JobEvent["status"], extra: { cod
 };
 /** Set when a story job with `captions: "sidecar"` has written captions.vtt (ADR 0114): goes into result.json. */
 let captionsMeta: { file: "captions.vtt"; language: string; format: "webvtt" } | undefined;
+/** Set when a story job with `storyPackage: true` has written story-package/ (ADR 0130): goes into result.json. */
+let storyPackageMeta: { dir: "story-package"; manifest: "story-package/manifest.json"; downloadBytes: number } | undefined;
 /** Set when strict QA (options.qa: "strict", ADR 0118) found failures: each failed check goes into result.json. */
 let qaFailures: Array<GateFailure | ClosedWorldFailure> | undefined;
 const finish = (code: ErrorCode | undefined, detail?: string): never => {
   releaseSlot?.();
   const state = reduceJob(events);
-  writeFileSync(join(jobDir, "result.json"), JSON.stringify({ requestId: safeId, status: code ? (code === "cancelled" ? "cancelled" : "failed") : "done", code, detail, state, files: files(), ...(captionsMeta ? { captions: captionsMeta } : {}), ...(qaFailures ? { qaFailures } : {}) }, null, 2) + "\n");
+  writeFileSync(join(jobDir, "result.json"), JSON.stringify({ requestId: safeId, status: code ? (code === "cancelled" ? "cancelled" : "failed") : "done", code, detail, state, files: files(), ...(captionsMeta ? { captions: captionsMeta } : {}), ...(storyPackageMeta ? { storyPackage: storyPackageMeta } : {}), ...(qaFailures ? { qaFailures } : {}) }, null, 2) + "\n");
   process.exit(code === undefined ? 0 : code === "cancelled" ? 3 : 1);
 };
 let pkg = "package";
 const files = (): Record<string, { path: string; bytes: number; sha256: string }> => {
   const out: Record<string, { path: string; bytes: number; sha256: string }> = {};
-  for (const [k, rel] of [["video", "lesson.mp4"], ...(captionsMeta ? [["captions", "captions.vtt"] as const] : []), ["sources", "sources.json"], ["provenance", "provenance.json"], ["lesson", join(pkg, "lesson.json")], ["report", join(pkg, "report.json")]] as const) {
+  for (const [k, rel] of [["video", "lesson.mp4"], ...(captionsMeta ? [["captions", "captions.vtt"] as const] : []), ...(storyPackageMeta ? [["storyPackage", storyPackageMeta.manifest] as const] : []), ["sources", "sources.json"], ["provenance", "provenance.json"], ["lesson", join(pkg, "lesson.json")], ["report", join(pkg, "report.json")]] as const) {
     const p = join(jobDir, rel);
     if (existsSync(p)) out[k] = { path: rel.replace(/\\/g, "/"), bytes: statSync(p).size, sha256: sha(p) };
   }
@@ -391,6 +393,13 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
   }
   const bad = checks.filter((c) => !c.ok);
   if (bad.length > 0) fail("qa", "qa_failed", bad.map((c) => `${c.id}: ${c.message}`).join("; "));
+  if (kind === "story" && request.options.storyPackage) {
+    // the story package (ADR 0127, 0130): the same page and voice, as static files for a device; made after every check has passed, so a story that failed one is never packaged
+    const code = await supervise("story-package.ts", [jobDir], { LLM_MODE: "replay" });
+    const manifestFile = join(jobDir, "story-package", "manifest.json");
+    if (code !== 0 || !existsSync(manifestFile)) fail("qa", "qa_failed", `the story package could not be made (exit ${code}); see events.jsonl`);
+    storyPackageMeta = { dir: "story-package", manifest: "story-package/manifest.json", downloadBytes: (JSON.parse(readFileSync(manifestFile, "utf8")) as { downloadBytes: number }).downloadBytes };
+  }
   emit("qa", "done", { detail: `${checks.length} checks passed` });
   emit("job", "done");
   return finish(undefined);
