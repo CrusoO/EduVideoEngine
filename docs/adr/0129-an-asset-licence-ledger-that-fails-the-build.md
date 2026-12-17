@@ -1,6 +1,6 @@
 # ADR 0129: An asset licence ledger: the suite fails on any package, font, model or mesh nobody has listed
 
-Status: Proposed, 2026-12-17 (written by an agent session on branch `feat/engine-asset-ledger`, stacked on `feat/engine-programs`; the owner accepts the ADR). Extends ADR 0078 (rights ledger for the text of content records) and ADR 0117 (the GPL chain of the voices). Touches no item of section 15 of the architecture and no contract.
+Status: Accepted by owner decision, 2026-12-17 ("yes do it", after reading the stop report). Proposed the same day (written by an agent session on branch `feat/engine-asset-ledger`, stacked on `feat/engine-programs`). Extends ADR 0078 (rights ledger for the text of content records) and ADR 0117 (the GPL chain of the voices). Touches no item of section 15 of the architecture and no contract.
 
 ## Context
 ADR 0078 records the licence of every content source. Nothing recorded the licence of the other things a build and an output depend on: the npm packages, the fonts that are drawn, the model files that speak, and any 3D mesh. The research plan (E-8) asked for the ledger to cover assets, so that something new cannot come in without a person having looked at its licence, and so that a package that ships cannot quietly turn copyleft. Today one package is GPL (`ffmpeg-static`, a build tool whose output is shipped, not the program).

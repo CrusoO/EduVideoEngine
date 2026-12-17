@@ -1,6 +1,6 @@
 # ADR 0130: A request option that writes the story package beside the video
 
-Status: Proposed, 2026-12-17 (written by an agent session on branch `feat/engine-package-option`, stacked on `feat/engine-asset-ledger`; the owner accepts the ADR). Builds on ADR 0127 (the story package). Touches no item of section 15 of the architecture. `docs/ENGINE_INTERFACE.md` gains contract 0.9 (additive).
+Status: Accepted by owner decision, 2026-12-17 ("yes do it", after reading the stop report). Proposed the same day (written by an agent session on branch `feat/engine-package-option`, stacked on `feat/engine-asset-ledger`). Builds on ADR 0127 (the story package). Touches no item of section 15 of the architecture. `docs/ENGINE_INTERFACE.md` gains contract 0.9 (additive).
 
 ## Decision
 1. **A request option `options.storyPackage: true`** (story jobs; `false` and any other value are refused; absent means today's behaviour). It is in the request schema and in no key: it changes no frame and no sound, so the build key, the render key and the request hash of a request without it are unchanged (`story-closed-world-config.test.ts` guards this).
