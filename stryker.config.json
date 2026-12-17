@@ -18,6 +18,7 @@
     "packages/content/src/derive.ts",
     "packages/content/src/answer.ts",
     "packages/content/src/validate.ts",
+    "packages/content/src/sampled-approval.ts",
     "packages/gates/src/g1-coherence.ts",
     "packages/gates/src/g2-delivery.ts",
     "packages/gates/src/g3-active-visual.ts",

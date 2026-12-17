@@ -48,6 +48,8 @@
     "video:job": "vite-node scripts/video-job.ts",
     "story:package": "vite-node scripts/story-package.ts",
     "story:serve": "vite-node scripts/story-serve.ts",
+    "claims:sample": "vite-node scripts/claims-review.ts sample",
+    "claims:approve": "vite-node scripts/claims-review.ts approve",
     "program:check": "vite-node scripts/program-check.ts",
     "assets:check": "vite-node scripts/assets-check.ts",
     "curriculum:extract": "python -I scripts/curriculum/extract.py",

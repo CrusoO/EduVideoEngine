@@ -11,12 +11,12 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import ffmpegPath from "ffmpeg-static";
 import { REPO_ROOT, childEnv, readEnv } from "../packages/adapters/src";
 import { STAGE_TIMEOUT_MS, acquireSlot, describeCrash, killTree } from "../packages/pipeline/job/guard";
-import { loadKb, loadStores, validateKb } from "../packages/content/src";
+import { approvalKeys, loadKb, loadStores, validateKb } from "../packages/content/src";
 import { buildProvenance } from "../packages/pipeline/job/provenance";
 import { objectCoreKey } from "../packages/pipeline/job/object3d-render";
 import { LessonRequest, PAGE_READY_MARK, SENTENCE_CACHE_OPT_IN, chooseEngine, sentenceCacheArgs, resolveStoryOptions, storyOutputOptions, bundleIdFor, buildSources, kokoroMissing, kokoroTools, lessonFolderName, qaChecks, reduceJob, resolveRequest, sourceQaChecks, sourceSheet, storySheet, storyAdvisories, strictGates, strictEntries, claimFromRecord, closedWorldCheck, closedWorldDetail, closedWorldEntry, linkPhrasesFor, type ClosedWorldFailure, type ClosedWorldResult, strictDetail, type GateFailure, type GateResult, sanitizeStory, storyForRender, objectsSafetyLine, narrationOf, stageKey, type ErrorCode, type JobEvent, type JobStage } from "../packages/pipeline";
@@ -337,7 +337,12 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
     // read here, not from the module-level `stores`: a host job runs before that constant exists
     const cwStores = loadStores(resolve(REPO_ROOT, "content"), resolve(REPO_ROOT, "content-generated"));
     if (cwStores.problems.length > 0) fail("qa", "knowledge_base_invalid", `the content store has ${cwStores.problems.length} problem(s); run pnpm content:validate`);
-    const claims = new Map(cwStores.records.filter((r) => r.kind === "conceptClaim").map((r) => [r.id, claimFromRecord(r)] as const));
+    // approval files (ADR 0134): a claim approved at its current hash by a person or by a sampled batch counts as approved; a broken file stops the job
+    const approvalsDir = resolve(REPO_ROOT, "approvals");
+    const approvalFiles = existsSync(approvalsDir) ? readdirSync(approvalsDir).filter((f) => f.endsWith(".json")).sort().map((name) => ({ name, data: JSON.parse(readFileSync(join(approvalsDir, name), "utf8")) as unknown })) : [];
+    const approved = approvalKeys(approvalFiles);
+    if (approved.problems.length > 0) fail("qa", "knowledge_base_invalid", `approvals/: ${approved.problems.join("; ")}`);
+    const claims = new Map(cwStores.records.filter((r) => r.kind === "conceptClaim").map((r) => [r.id, claimFromRecord(r, approved.keys)] as const));
     const links = linkPhrasesFor(JSON.parse(readFileSync(resolve(REPO_ROOT, "config", "story-links.json"), "utf8")), request.options.locale);
     closedWorld = closedWorldCheck(timeline.placed!, claims, links);
     if (!closedWorld.ok) {

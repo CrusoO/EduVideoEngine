@@ -101,6 +101,17 @@ describe("claims from content records", () => {
     expect(claimFromRecord({ ...rec, approvalStatus: "reviewed" }).approved).toBe(false);
     expect(claimFromRecord({ ...rec, approvalStatus: "draft" }).approved).toBe(false);
   });
+  it("counts a record approved by an approval file at its current hash, and only at that hash (ADR 0134)", () => {
+    const rec = { id: "q.claim", approvalStatus: "draft", hash: "a".repeat(64), text: "Two roots." };
+    expect(claimFromRecord(rec).approved).toBe(false);
+    expect(claimFromRecord(rec, new Set([`q.claim:${"a".repeat(64)}`])).approved).toBe(true);
+    expect(claimFromRecord(rec, new Set([`q.claim:${"b".repeat(64)}`])).approved).toBe(false); // edited after approval: reopened
+    expect(claimFromRecord(rec, new Set([`other:${"a".repeat(64)}`])).approved).toBe(false);
+    const { hash: _h, ...noHash } = rec;
+    void _h;
+    expect(claimFromRecord(noHash, new Set(["q.claim:undefined"])).approved).toBe(false);
+    expect(claimFromRecord({ ...rec, approvalStatus: "approved" }, new Set()).approved).toBe(true);
+  });
   it("ignores a number node that is not a finite number", () => {
     expect(claimNumbers({ expressions: [{ op: "num", n: "7" }, { op: "num", n: Infinity }, { op: "num", n: 4 }] })).toEqual([4]);
   });

@@ -189,9 +189,12 @@ export function claimNumbers(record: { text?: unknown; expressions?: unknown }):
   return found;
 }
 
-/** The claim as the check sees it, from a content record. Only a record whose approval status is "approved" counts as approved. */
-export function claimFromRecord(record: { id: string; approvalStatus: string; text?: unknown; expressions?: unknown }): ClosedWorldClaim {
-  return { id: record.id, approved: record.approvalStatus === "approved", numbers: claimNumbers(record) };
+/**
+ * The claim as the check sees it, from a content record. It counts as approved when its approval status is "approved", or when an approval file (ADR 0031, 0134)
+ * approves it at the hash it has now: `approvals` holds "id:hash" keys, so an edit after approval reopens the record.
+ */
+export function claimFromRecord(record: { id: string; approvalStatus: string; hash?: string; text?: unknown; expressions?: unknown }, approvals: ReadonlySet<string> = new Set()): ClosedWorldClaim {
+  return { id: record.id, approved: record.approvalStatus === "approved" || (record.hash !== undefined && approvals.has(`${record.id}:${record.hash}`)), numbers: claimNumbers(record) };
 }
 
 /** The connector phrases for a locale from config/story-links.json, normalised for comparison. A locale that is missing or not a list of strings gives no phrase. */
