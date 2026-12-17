@@ -92,10 +92,12 @@
   var voiceFrom = 0; // the voice time asked for at the last Play or jump (ms)
   var voiceAskedAt = 0; // the wall time of that ask
   var voiceStarted = false;
+  var stallCounted = false; // the stall that is going on has been counted (once per stall)
   function askVoice(fromMs) {
     voiceFrom = fromMs;
     voiceAskedAt = performance.now();
     voiceStarted = false;
+    stallCounted = false;
   }
   function pct(list, p) {
     if (!list.length) return 0;
@@ -211,14 +213,17 @@
     if (audioUsable && audio && !audio.paused) {
       var a = audio.currentTime * 1000;
       if (a !== lastAudioMs) {
-        if (!voiceStarted) {
-          if (a - voiceFrom > 5) {
-            voiceStarted = true;
-            stats.voiceStartMs = Math.max(stats.voiceStartMs, now - voiceAskedAt);
-          }
-        } else if (lastAudioMoveAt && now - lastAudioMoveAt > 250) stats.stalls++;
+        if (!voiceStarted && a - voiceFrom > 5) {
+          voiceStarted = true;
+          stats.voiceStartMs = Math.max(stats.voiceStartMs, now - voiceAskedAt);
+        }
         lastAudioMs = a;
         lastAudioMoveAt = now;
+        stallCounted = false;
+      } else if (voiceStarted && !stallCounted && lastAudioMoveAt && now - lastAudioMoveAt > 250) {
+        // a stall is a voice clock that is still where it was at a later look, not a late look at a clock that kept going (that is a long gap)
+        stats.stalls++;
+        stallCounted = true;
       }
       if (!audioMark && a > 0) audioMark = { a: a, w: now };
       if (audioMark) stats.maxDriftMs = Math.max(stats.maxDriftMs, Math.abs(a - audioMark.a - (now - audioMark.w)));

@@ -247,10 +247,29 @@ describe("measure mode (ADR 0132)", () => {
     await page.waitForTimeout(500);
     expect(await stat(page, "stalls")).toBe(0);
     await voice(page, "freeze");
+    // counted while it lasts, not when the voice moves again (a busy test browser may take a while to look at the clock, so wait for it)
+    await page.waitForFunction(() => ((window as unknown as P).StoryPlayer.getStats().stalls as number) >= 1, undefined, { timeout: 5000 });
     await page.waitForTimeout(600);
+    expect(await stat(page, "stalls")).toBe(1);
     await voice(page, "run");
     await page.waitForTimeout(400);
-    expect(await stat(page, "stalls")).toBe(1);
+    expect(await stat(page, "stalls")).toBe(1); // and once
+    await close(page);
+  }, 120_000);
+
+  it("a late frame while the voice keeps going is a long gap, not a stall", async () => {
+    const pkg = buildPackage(old, SENT);
+    const page = await openWithFakeVoice(pkg.dir);
+    await page.click("#sp-play");
+    await voice(page, "run");
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      const t = performance.now();
+      while (performance.now() - t < 450); // the page is busy: no frame for 450 ms, the voice clock goes on
+    });
+    await page.waitForTimeout(300);
+    expect(await stat(page, "stalls")).toBe(0);
+    expect(await stat(page, "longGaps")).toBeGreaterThanOrEqual(1);
     await close(page);
   }, 120_000);
 
@@ -260,8 +279,11 @@ describe("measure mode (ADR 0132)", () => {
     await page.click("#sp-play");
     await voice(page, "run");
     await page.waitForTimeout(400);
-    await voice(page, "freeze");
-    await seek(page, 1000);
+    await page.evaluate(() => {
+      // in one step: a slow browser could otherwise put more than 250 ms between the freeze and the jump
+      (window as unknown as { __voice: Voice }).__voice.freeze();
+      (window as unknown as P).StoryPlayer.seek(1000);
+    });
     await page.waitForTimeout(500);
     await voice(page, "run");
     await page.waitForTimeout(500);
