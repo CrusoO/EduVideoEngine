@@ -1,11 +1,11 @@
 import { chemDrawer, near } from "./ckit";
 import {
-  arrheniusLnK, concentration, conservationProblems, elementBySym, energyProfile, equilibriumApproach, halfLife, isSpecies, molarMass, parseSpecies, profileFigures, R_GAS, sideTotals, stoichiometry,
+  arrheniusLnK, concentration, conservationProblems, elementBySym, energyProfile, equilibriumApproach, halfLife, isSpecies, parseSpecies, profileFigures, R_GAS, sideTotals, stoichiometry,
   type Species,
 } from "./compute";
 import { reactionElements, reactionIonic, resolveReaction, type Resolved } from "./params";
 import {
-  axisLabel, checkCurve, drawGraph, exact, MIN_TEXT, niceCeil, niceWindow, parseReadouts, pointsOf, r1, readGraph, sig, shapeBy, textBy, textWidth, type GraphModel, type Readout, type Series,
+  checkCurve, drawGraph, MIN_TEXT, niceCeil, niceWindow, parseReadouts, r1, readGraph, textBy, type Readout, type Series,
 } from "../physics/kit";
 
 /**

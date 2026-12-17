@@ -1,9 +1,9 @@
-import { chemDrawer, dist, near, polar, readSegs, segD, shapesLike, type Seg } from "./ckit";
+import { chemDrawer, polar, readSegs, segD, shapesLike, type Seg } from "./ckit";
 import {
-  KNOWN_ISOMER_COUNT, alkaneIsomers, isomerAdjacency, isomerName, organicFormula, organicGraph, organicMass, organicName, treeCanon, valenceProblems, hill, elementBySym,
+  KNOWN_ISOMER_COUNT, alkaneIsomers, isomerAdjacency, isomerName, organicFormula, organicGraph, organicMass, organicName, treeCanon, valenceProblems, hill,
   type HeavyAtom, type Isomer, type OrganicGraph, type OrganicSpec,
 } from "./compute";
-import { textWidth, type Readout } from "../physics/kit";
+import { textWidth } from "../physics/kit";
 import type { DrawResult } from "../registry";
 
 /**

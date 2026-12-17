@@ -7,7 +7,6 @@
  */
 export const R_GAS = 8.314462618; // J/(mol K)
 export const FARADAY = 96485.33212; // C/mol
-export const AVOGADRO = 6.02214076e23; // 1/mol
 export const RYDBERG_EV = 13.605693; // eV, the ionisation energy of hydrogen
 export const HC_EV_NM = 1239.84198; // eV nm
 export const KW = 1e-14; // water at 25 degrees C
@@ -124,7 +123,6 @@ export function ionProblem(z: number, charge: number): string | null {
   }
   return null;
 }
-export const electronsOfIon = (z: number, charge: number): number => z - charge;
 
 // ---- Bohr levels of a one-electron ion --------------------------------------------------------------------------------------------------------------------------------------
 export const levelEnergy = (z: number, n: number): number => (-RYDBERG_EV * z * z) / (n * n); // eV
@@ -168,7 +166,6 @@ export function radialNodes(n: number, l: number): number[] {
   }
   return roots;
 }
-export const orbitalCounts = (n: number, l: number) => ({ radial: n - l - 1, angular: l, total: n - 1 });
 
 // ---- periodic trends (standard values, each the usual figure of its quantity) -------------------------------------------------------------------------------------
 export type TrendPoint = { sym: string; z: number; v: number };

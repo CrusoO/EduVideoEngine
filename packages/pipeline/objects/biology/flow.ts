@@ -1,6 +1,6 @@
 import type { DrawResult } from "../registry";
 import { at, bboxOf, centreOf, contains, dist, distToBox, inside, readRects, rectsD, segmentCrosses, textOf, type Box, type Colour, type Layout, type Pt } from "./bkit";
-import { MIN_TEXT, r2, Sketch, textWidth } from "../physics/kit";
+import { MIN_TEXT, Sketch, textWidth } from "../physics/kit";
 
 /**
  * The flow diagram: boxes with a label each and arrows between them (ADR 0111). It draws every schematic of the wave that is a pathway or a cycle (a digestive tract, double circulation, a
@@ -246,8 +246,6 @@ export function checkFlow(result: DrawResult, def: FlowDef): string[] {
   return out.slice(0, 4);
 }
 
-/** The cell of a grid of `cols` by `rows` as a centre in picture-local units: how most tables place a node. */
-export const gridPos = (cols: number, rows: number, col: number, row: number, pad = { x: 0, y: 0 }): [number, number] => [r2(pad.x + ((60 - 2 * pad.x) * (col + 0.5)) / cols), r2(pad.y + ((36.6 - 2 * pad.y) * (row + 0.5)) / rows)];
 export { MIN_TEXT };
 export type { Layout };
 export const labelOf = textOf;

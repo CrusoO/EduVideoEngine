@@ -12,7 +12,6 @@ import { angDiff, drawScaleBar2, near, ptsOf, seg, subpaths, type P } from "./ki
  */
 const rad = (d: number): number => (d * Math.PI) / 180;
 const deg = (r: number): number => (r * 180) / Math.PI;
-const six = (x: number): number => Number(x.toPrecision(6));
 const val = (r: DrawResult, k: string): number => parseReadouts(r).get(k)?.value ?? NaN;
 const word = (r: DrawResult, k: string): string | undefined => parseReadouts(r).get(k)?.word;
 const N = 48;

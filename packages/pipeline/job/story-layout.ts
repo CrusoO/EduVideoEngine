@@ -1,4 +1,4 @@
-import { STAGE, type PlacedScene, type PlacedStory, type PlacedVisual as PlacedBase, type StoryNum, type StoryShape } from "./story";
+import { type PlacedScene, type PlacedStory, type PlacedVisual as PlacedBase, type StoryNum, type StoryShape } from "./story";
 import type { QANote } from "./story-qa";
 import { PROPS } from "./story-props";
 import { mathTokens } from "./story-steps";
@@ -188,5 +188,3 @@ function resolveScene(sc: PlacedScene, si: number, notes: QANote[]): PlacedScene
   return changed ? { ...sc, visuals: items.map((it) => it.out) as PlacedBase[] } : sc;
 }
 
-/** The stage's size, re-exported so a test can assert that the safe area is inside it. */
-export const STAGE_SIZE = STAGE;

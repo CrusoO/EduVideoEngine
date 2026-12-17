@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
-import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { inspect } from "node:util";
-import { join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { ConfigError, FIXTURES_DIR, FixtureStore, Ledger, LlmClient, PROFILES, REFERENCE_MODEL, Secret, loadLlmConfig, readEnv, referenceConfig, sanitize, voiceWorkers } from "../src";
 
 const KEY = "AIza" + "SyD-test-value-0123456789abcdefghij"; // built so this file never looks like a key to the scan

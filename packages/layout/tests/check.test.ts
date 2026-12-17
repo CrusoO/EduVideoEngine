@@ -17,7 +17,6 @@ import {
   requiredContrast,
   solve,
   stageFrame,
-  centerOffset,
   type Layout,
   type LayoutObject,
   type SceneInput,

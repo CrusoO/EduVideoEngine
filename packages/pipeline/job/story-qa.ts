@@ -323,7 +323,6 @@ export function placedQA(placed: PlacedStory): QANote[] {
  *  - role_colour_shared / role_colour_varies: the colours the author wrote on shapes (not the engine's default for the kind) disagree about what a role means (the page draws roles in the role colours regardless; the note is for the host's prompts).
  */
 export const IDEA_LIMITS = { definitions: 1, labelled: 5 } as const;
-export const ADVISORY_KINDS = ["key_term_unmarked", "key_term_unnamed", "scene_many_ideas", "worked_example_missing", "worked_example_unmarked", "recap_missing", "recap_long", "handoff_missing", "role_colour_shared", "role_colour_varies"] as const;
 const DEFINITION_RE = /\b(is called|are called|we call|is known as|are known as|is defined as|stands? for)\b/i;
 const EXAMPLE_RE = /\b(for example|for instance|worked example|an example|example|suppose|let(?:'s| us) (?:try|work|solve|take|see|look at)|say we have)\b/i;
 const HANDOFF_RE = /\b(your turn|try (?:one|it|this|another|a similar|solving)|now you|can you (?:solve|try|work|find|do)|have a go|give it a go)\b/i;

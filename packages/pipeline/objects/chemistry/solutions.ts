@@ -2,7 +2,7 @@ import { chemDrawer, near } from "./ckit";
 import {
   GASES, INDICATORS, SOLUBILITY, SOLUBILITY_T, boilingPointC, idealPressure, indicatorColour, indicatorSuitable, maxwell, pHOf, R_GAS, solubilityAt, titrationFigures, titrationPH, vapourPressureKpa,
 } from "./compute";
-import { checkCurve, drawGraph, exact, niceCeil, niceWindow, parseReadouts, pointsOf, r1, r2, readGraph, sig, shapeBy, textBy, type Readout, type Series } from "../physics/kit";
+import { checkCurve, drawGraph, niceCeil, niceWindow, pointsOf, r1, readGraph, sig, shapeBy, textBy, type Readout, type Series } from "../physics/kit";
 
 /**
  * Wave 3, gases and solutions: the gas-law graphs and the Maxwell speed distribution, the titration curve with its indicator, the pH scale, the solubility curve and the vapour pressure

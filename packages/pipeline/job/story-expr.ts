@@ -38,8 +38,6 @@ const FUNCTIONS: Record<string, { arity: number; js: (a: string[]) => string }> 
 };
 /** Only the names listed above count: a plain lookup would also find inherited ones such as `constructor` and `__proto__`. */
 const own = (table: object, name: string): boolean => Object.prototype.hasOwnProperty.call(table, name);
-export const FUNCTION_NAMES = Object.keys(FUNCTIONS);
-export const CONSTANT_NAMES = Object.keys(CONSTANTS);
 
 export const EXPR_LIMITS = { chars: 200, nodes: 120, depth: 24 } as const;
 

@@ -3,7 +3,7 @@ import {
   SUBSHELL_LETTER, TREND_DATA, TREND_UNIT, blockOf, classOf, configOf, configText, elementByZ, groupOf, hundBoxes, lastFilled, levelEnergy, outerElectrons, periodOf, radialNodes, shellsOf, subName, transition, trendSummary,
   type Sub,
 } from "./compute";
-import { axisLabel, checkCurve, drawGraph, exact, MIN_TEXT, niceWindow, parseReadouts, pointsOf, r1, r2, readGraph, sig, shapeBy, textBy, type GraphModel, type Readout } from "../physics/kit";
+import { axisLabel, drawGraph, MIN_TEXT, niceWindow, parseReadouts, pointsOf, r1, r2, readGraph, sig, shapeBy, textBy, type GraphModel, type Readout } from "../physics/kit";
 
 /**
  * Wave 3, atoms: the Bohr shell diagram, the orbital boxes with Hund's rule, the energy levels of a one-electron ion, the periodic table with its element cell, the trends of the table,

@@ -1,7 +1,7 @@
 import type { Drawer, DrawContext, DrawResult, RawShape, ReadBack } from "../registry";
 import { findBannedPositioning } from "../qa-text";
 import { boxOf, areaTooSmall } from "../physics/area";
-import { altOf, checkReadouts, layoutProblems, LINE_H, MAX_READOUTS, MIN_TEXT, okBack, readoutText, r1, r2, Sketch, textWidth, numbersIn, pointsOf, shapeBy, textBy, type Box, type Colour, type Layout, type Readout } from "../physics/kit";
+import { altOf, checkReadouts, layoutProblems, LINE_H, MAX_READOUTS, MIN_TEXT, okBack, r1, r2, Sketch, textWidth, numbersIn, pointsOf, shapeBy, textBy, type Box, type Colour, type Layout, type Readout } from "../physics/kit";
 import { BIOLOGY_PARAMS, BIO_MIN_AREA, type BiologyFigure, type BiologyParams } from "./params";
 
 /**

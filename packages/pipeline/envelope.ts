@@ -78,8 +78,6 @@ export function buildEnvelope(parts: Partial<EnvelopeParts>): string {
   ].join("\n\n");
 }
 
-/** The sections of a request whose text never changes between the requests of one pass (the polisher, ADR 0088): everything before ALLOWED VALUES. */
-export const STATIC_FIRST_SECTIONS = ["TASK", "RULES", "OUTPUT SCHEMA", "ERROR OBJECTS", "EXAMPLE", "ALLOWED VALUES", "INPUT"] as const;
 
 /**
  * The same seven sections in an order that suits a provider that caches the start of a request: what is fixed for the pass (task, rules, schema, error objects, example)

@@ -4,7 +4,7 @@ import { assureLayout } from "@eve/layout";
 import { SCENE_TAIL_MS, SENTENCE_GAP_MS, assureTimeline, resolve } from "@eve/resolver";
 import { validateBundle, wordsOf, type AudioTrack } from "@eve/schema";
 import { verifyBundle } from "@eve/verify";
-import { assembleLesson, AssembleError, buildBeats, bundleIdFor, conceptClaimOf, estimateLengthS, gateContext, LEGACY_KIND, orderClaims, sceneIdOf, sentenceIdOf, type AssembleResult } from "../lesson";
+import { assembleLesson, AssembleError, buildBeats, bundleIdFor, conceptClaimOf, estimateLengthS, gateContext, LEGACY_KIND, orderClaims, type AssembleResult } from "../lesson";
 import { REFERENCE_PLAN, REFERENCE_SCRIPT, context } from "./fixtures";
 
 const ctx = context();

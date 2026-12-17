@@ -1,5 +1,4 @@
 import { numbersIn, r2, shapeBy, textBy, type Box } from "../physics/kit";
-import type { DrawResult } from "../registry";
 import type { Pt } from "./compute";
 import { bagTree, frac, fracText, inSpaceEvent, probTree, spaceCells, spaceGrid, treeEventFrac, treeEventProb, vennOf, type Tree } from "./bcompute";
 import { num, parseProb, probText, same, word } from "./bkit";

@@ -13,24 +13,6 @@ import { REFERENCE_PLAN, REFERENCE_SCRIPT, SKILL, STORE, context } from "./fixtu
  * or the voices file. What is checked is the adapter: the manifest it describes, the queue, the errors, the shutdown.
  */
 const tmp = (name: string) => mkdtempSync(join(tmpdir(), `eve-${name}-`));
-function wav(ms: number): Buffer {
-  const rate = 24_000;
-  const data = Math.round((rate * ms) / 1000) * 2;
-  const b = Buffer.alloc(44 + data);
-  b.write("RIFF", 0);
-  b.writeUInt32LE(36 + data, 4);
-  b.write("WAVEfmt ", 8);
-  b.writeUInt32LE(16, 16);
-  b.writeUInt16LE(1, 20);
-  b.writeUInt16LE(1, 22);
-  b.writeUInt32LE(rate, 24);
-  b.writeUInt32LE(rate * 2, 28);
-  b.writeUInt16LE(2, 32);
-  b.writeUInt16LE(16, 34);
-  b.write("data", 36);
-  b.writeUInt32LE(data, 40);
-  return b;
-}
 const worker = (o: { log?: string; die?: boolean }) => `
 const fs = require("fs");
 const rl = require("readline").createInterface({ input: process.stdin });

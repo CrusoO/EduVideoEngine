@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve as resolvePath } from "node:path";
 import { FIXTURES_DIR, FakeAdapter, FixtureStore, Ledger, LlmClient, fixtureKey, referenceConfig, testConfig, type LLMAdapter, type LlmConfig, type LlmRequest, type LlmResponse } from "@eve/adapters";

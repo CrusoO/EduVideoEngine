@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
-  ELEMENT_SYMBOLS, GASES, INDICATORS, IONIC_METALS, IONIC_NONMETALS, LEWIS_CENTRALS, LEWIS_LIGANDS, METALS, ORGANIC_FAMILIES, SOLUBILITY, TREND_PROPERTIES, TREND_SERIES, VAPOUR_RANGE_KPA,
-  balance, collectionFor, collectionProblem, configOf, conservationProblems, elementByZ, hill, ionProblem, isSpecies, lewis, organicProblem, parseSpecies, sideTotals, subName,
+  GASES, INDICATORS, IONIC_METALS, IONIC_NONMETALS, LEWIS_CENTRALS, LEWIS_LIGANDS, METALS, ORGANIC_FAMILIES, SOLUBILITY, TREND_PROPERTIES, TREND_SERIES, VAPOUR_RANGE_KPA,
+  balance, collectionFor, collectionProblem, configOf, conservationProblems, elementByZ, hill, ionProblem, isSpecies, lewis, organicProblem, parseSpecies, subName,
   type Collection, type GasName, type Species,
 } from "./compute";
 
@@ -14,7 +14,6 @@ import {
 const n = (lo: number, hi: number) => z.number().finite().min(lo).max(hi);
 const int = (lo: number, hi: number) => z.number().int().min(lo).max(hi);
 const S = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
-const sym = z.enum(ELEMENT_SYMBOLS as [string, ...string[]]);
 const formula = z.string().regex(/^[A-Za-z0-9()^+-]{1,24}$/, "a formula is letters, digits, brackets and a charge written ^2+ or ^-");
 const GAS_NAMES = Object.keys(GASES) as [GasName, ...GasName[]];
 const INDICATOR_IDS = Object.keys(INDICATORS) as [string, ...string[]];

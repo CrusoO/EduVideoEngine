@@ -15,7 +15,6 @@ export const CHECKLIST = [
   ["pause_ok", "There is a short pause after each equation, and it is neither too long nor too short"],
   ["natural_ok", "The whole sentence sounds like a teacher speaking, not a translation"],
 ] as const;
-export const VERDICTS = ["pass", "fix", "re-record"] as const;
 
 export const SHEET_COLUMNS: readonly string[] = ["scene", "sentence", "original", "spoken", "lexicon_terms", "terms_to_check", "pending_nepali_wording", ...CHECKLIST.map(([k]) => k), "verdict (pass/fix/re-record)", "corrected_wording", "reviewer_notes"];
 

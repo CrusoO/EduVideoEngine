@@ -74,7 +74,6 @@ export const textAt = (r: DrawResult, id: string): { text: string; at: Pt } | nu
 /** Relative or absolute closeness: a drawn length is exact to 0.01 stage unit, so one per cent of a length (or an absolute 0.02 of a unit) is more than the rounding. */
 export const close = (a: number, b: number, rel = 0.012, abs = 0.02): boolean => Math.abs(a - b) <= Math.max(abs, rel * Math.max(Math.abs(a), Math.abs(b)));
 export const closeDeg = (a: number, b: number, tol = 0.7): boolean => Math.abs(a - b) <= tol;
-export const closePt = (a: Pt, b: Pt, tol: number): boolean => dist(a, b) <= tol;
 export const sigs = (x: number): string => String(Number(x.toPrecision(3)));
 /** A number with the noise of floating point taken off (30.000000000000004 is 30, 34.00000000000001 is 34), and a zero that is only noise made a plain 0: what a read-out is given. */
 export const tidy = (x: number): number => (Math.abs(x) < 1e-12 ? 0 : Number(x.toPrecision(12)));

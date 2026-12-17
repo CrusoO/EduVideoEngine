@@ -2,7 +2,7 @@ import { drawGraph, niceWindow, numbersIn, polyD, r2, readGraph, shapeBy, textBy
 import type { DrawResult } from "../registry";
 import { clipLine, shoelace, signedArea, type Pt } from "./compute";
 import {
-  apSum, apTerm, apply2, cAbs, cAdd, cArg, cConj, cMul, cText, det2, gpInfinity, gpSum, gpTerm, inv2, rootsOfUnity, solve2, unitSquareImage, type C, type M2,
+  apSum, apTerm, cAbs, cAdd, cArg, cConj, cMul, cText, det2, gpInfinity, gpSum, gpTerm, inv2, rootsOfUnity, solve2, unitSquareImage, type C, type M2,
 } from "./bcompute";
 import { barRect, countLike, num, readRect, same, word } from "./bkit";
 import { dotAt, gx, gy, labelSpot, mathsFigure, polyOf, readDot, sigs as sig, squareWindow, textAt } from "./mkit";

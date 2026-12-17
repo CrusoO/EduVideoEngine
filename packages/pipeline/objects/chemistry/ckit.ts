@@ -69,5 +69,3 @@ export function dotsAround(cx: number, cy: number, perSide: [number, number, num
 /** Which side (0 top, 1 right, 2 bottom, 3 left) a dot is on, relative to the centre of its symbol. */
 export const sideOf = (dx: number, dy: number): number => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2);
 
-/** The sign-aware number text of a read-out: the numbers inside a text. */
-export const firstNumber = (s: string | undefined): number | undefined => (s === undefined ? undefined : numbersIn(s)[0]);
