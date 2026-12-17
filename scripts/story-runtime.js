@@ -353,6 +353,24 @@
           rec.parts.blob = el("path", { "stroke-linejoin": "round", "stroke-linecap": "round" }, outer);
           rec.parts.waves = [];
           for (var wi2 = 0; wi2 < 3; wi2++) { rec.parts.waves.push(el("path", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, outer)); }
+        } else if (k === "object3d") {
+          // a 3D object from object-core (ADR 0122): a canvas on the shape's grid area, drawn from the time alone by object-core's host
+          var o3box = v.box;
+          var o3px = stage.getBoundingClientRect().width / 100; // page pixels per stage unit (it differs between the card and the full-bleed frame)
+          var o3w = Math.max(16, Math.round(o3box.w * o3px)), o3h = Math.max(16, Math.round(o3box.h * o3px));
+          rec.parts.shape = el("foreignObject", { x: o3box.x, y: o3box.y, width: o3box.w, height: o3box.h }, outer);
+          var o3cv = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+          o3cv.setAttribute("width", String(o3w));
+          o3cv.setAttribute("height", String(o3h));
+          o3cv.setAttribute("style", "width:100%;height:100%;display:block");
+          rec.parts.shape.appendChild(o3cv);
+          rec.o3 = window.ObjectCore.createStoryObject(o3cv, o3w, o3h, v.object, v.acts.map(function (ac) { return { atMs: ac.atMs, do: ac.do }; }), v.inMs);
+          rec.o3size = { w: o3w, h: o3h };
+          rec.o3labels = (v.labels || []).map(function (part) {
+            var t = el("text", { "font-size": 2.2, "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central", display: "none", "paint-order": "stroke", "stroke-linejoin": "round", "stroke-width": 0.7 }, textLayer);
+            t.textContent = part.replace(/-/g, " ").replace(/^./, function (c) { return c.toUpperCase(); });
+            return { part: part, el: t };
+          });
         } else if (k === "particles") {
           // Orbital particle cloud: N dots orbiting (cx,cy) with deterministic phases
           rec.parts.particleEls = [];
@@ -421,7 +439,7 @@
       s.setAttribute("fill", stroke);
       return;
     }
-    if (kind === "trace" || kind === "callout" || kind === "prop") return; // handled in updateShape (a prop colours its own parts)
+    if (kind === "trace" || kind === "callout" || kind === "prop" || kind === "object3d") return; // handled in updateShape (a prop colours its own parts; a 3D object is drawn by object-core)
     s.setAttribute("stroke", stroke);
     s.setAttribute("stroke-width", v.width);
     var fillColor = kind === "plot" || kind === "curve" || kind === "spring" || kind === "trace" || (kind === "path" && v.fill === "none") ? "none" : col(v.fill);
@@ -723,6 +741,22 @@
         p.ring.setAttribute("stroke", efill); p.ring.setAttribute("stroke-width", "0.3"); p.ring.setAttribute("opacity", num(a * 0.4));
         p.sym.setAttribute("opacity", num(a));
       }
+    } else if (k === "object3d") {
+      p.shape.setAttribute("opacity", num(a));
+      if (a > 0) {
+        var o3a = rec.o3.draw(T);
+        var o3b = v.box, o3sx = o3b.w / rec.o3size.w, o3sy = o3b.h / rec.o3size.h;
+        rec.o3labels.forEach(function (lb) {
+          var pt = o3a[lb.part];
+          if (!pt || pt.behind || pt.x < 0 || pt.x > rec.o3size.w || pt.y < 0 || pt.y > rec.o3size.h || a < 0.5) { lb.el.setAttribute("display", "none"); return; }
+          lb.el.removeAttribute("display");
+          lb.el.setAttribute("x", num(o3b.x + pt.x * o3sx));
+          lb.el.setAttribute("y", num(o3b.y + pt.y * o3sy - 1.6));
+          lb.el.setAttribute("fill", DATA.palette.ink);
+          lb.el.setAttribute("stroke", DATA.palette.panel);
+          lb.el.setAttribute("opacity", num(a));
+        });
+      } else rec.o3labels.forEach(function (lb) { lb.el.setAttribute("display", "none"); });
     } else if (k === "fuzzy") {
       var fcx = val(v.cx, env), fcy = val(v.cy, env), fr = Math.max(0, val(v.r, env));
       // Organic blob: 10 control points with varied radii connected via Catmull-Rom cubic bezier

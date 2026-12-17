@@ -2,6 +2,7 @@ import { findPersonalData, findSecrets } from "@eve/safety";
 import { compileExpr } from "./story-expr";
 import { cleanLine } from "./source";
 import { PROPS, PROP_NAMES, type PropName } from "./story-props";
+import { parseObject3d, type Object3dAct, type Object3dShape } from "./story-object3d";
 import { WORD_CUE_LEAD_MS, findWord, wordStarts } from "./story-words";
 import { fillFromGrid, gridCells, gridName } from "./story-grid";
 import { expandSteps } from "./story-steps";
@@ -66,7 +67,9 @@ export type StoryShape =
   | { kind: "sun"; cx: StoryNum; cy: StoryNum; r: StoryNum }
   | { kind: "element"; cx: StoryNum; cy: StoryNum; r: StoryNum; symbol: string }
   | { kind: "fuzzy"; cx: StoryNum; cy: StoryNum; r: StoryNum; widen?: boolean }
-  | { kind: "particles"; cx: StoryNum; cy: StoryNum; r: StoryNum; n?: number; size?: number; speed?: number };
+  | { kind: "particles"; cx: StoryNum; cy: StoryNum; r: StoryNum; n?: number; size?: number; speed?: number }
+  // a 3D object from the registry of object-core, drawn live on a grid area (ADR 0122)
+  | Object3dShape;
 export type StoryVisual = StoryBase & StoryShape;
 
 /** What a colour means (ADR 0114): the thing being explained, the key element or result, a caution (amber) and something checked by code (green). Optional on a shape and on a highlighted word; see story-roles.ts. */
@@ -78,8 +81,11 @@ export const STORY_HIGHLIGHTS_PER_SCENE = 4;
 export const STORY_ROLES = ["hook", "build", "reveal", "wrap"] as const;
 export type StoryRole = (typeof STORY_ROLES)[number];
 export type StorySentencePace = "slow" | "fast";
-/** A sentence's text, the silence after it in milliseconds (a [pause] marker) and its pace (a [slow] or [fast] marker). */
-export type StorySentence = { text: string; pauseMs?: number; pace?: StorySentencePace };
+/**
+ * A sentence's text, the silence after it in milliseconds (a [pause] marker) and its pace (a [slow] or [fast] marker). `ref` (a [claim id] marker) names the approved claim
+ * the sentence rests on, and `link` (a [link] marker) says it is only glue; both are read by the closed-world check (ADR 0126) and change nothing that is drawn or said.
+ */
+export type StorySentence = { text: string; pauseMs?: number; pace?: StorySentencePace; ref?: string; link?: true };
 /** Silence added after a sentence marked [pause]: the default and the limits of [pause 1.2s] (ADR 0097). */
 export const PAUSE_MS = { default: 600, min: 200, max: 3000 } as const;
 /** How much slower or faster than the base speed a marked sentence is said; a 0.92 base gives the 0.80 [slow] has always used. */
@@ -140,7 +146,7 @@ function windowOf(v: Record<string, unknown>, def: StoryWindow): StoryWindow | n
 const FULL: StoryBox = { x: 8, y: 3, w: 84, h: 39 };
 const PATH_CHARS = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]*$/;
 
-function shapeOf(v: Record<string, unknown>): StoryShape | string {
+function shapeOf(v: Record<string, unknown>, note: (m: string) => void = () => undefined): StoryShape | string {
   const n = (k: string, lo = -60, hi = 160): StoryNum | null => numOf(v[k], lo, hi);
   const need = (...ks: string[]): Record<string, StoryNum> | null => {
     const out: Record<string, StoryNum> = {};
@@ -269,6 +275,8 @@ function shapeOf(v: Record<string, unknown>): StoryShape | string {
       const r = numOf(v.r, 0.5, 20) ?? 5;
       return g ? { kind: "fuzzy", cx: g.cx!, cy: g.cy!, r, ...(v.widen === true ? { widen: true } : {}) } : "fuzzy needs cx and cy";
     }
+    case "object3d":
+      return parseObject3d(v, cue, note);
     case "particles": {
       const g = need("cx", "cy");
       const r = numOf(v.r, 0.5, 50) ?? 10;
@@ -300,8 +308,9 @@ export type Sanitized = { story: Story | null; notes: Notes };
  * What a story is made of after the host's text has been read. A shape that is not valid is dropped (and noted); a scene with no sentence is dropped; a story with no scene is
  * refused. Personal data or a secret in any text refuses the whole story: that is the one thing never trimmed away.
  */
-// A marker ends a sentence: [pause], [pause 1.2s], [slow] or [fast]; several may follow each other, in any order (ADR 0097).
-const MARKER_RE = /\s*\[(pause|slow|fast)(?:\s+(\d+(?:\.\d+)?)\s*s)?\]$/i;
+// A marker ends a sentence: [pause], [pause 1.2s], [slow] or [fast]; several may follow each other, in any order (ADR 0097). [link] and [claim some.id] mark what the sentence
+// rests on (ADR 0126). Groups: 1 and 2 are the delivery markers and their seconds, 3 is a link, 4 is a claim id (the same characters CLAIM_ID_RE accepts).
+const MARKER_RE = /\s*\[(?:(pause|slow|fast)(?:\s+(\d+(?:\.\d+)?)\s*s)?|(link)|claim\s+([A-Za-z0-9][A-Za-z0-9._-]{0,79}))\]$/i;
 
 /** A filled path closes itself with `Z`, never with an `L` back to its first point (which doubles the line cap at the join). Returns the path to draw. */
 export function closedPath(d: string): string {
@@ -320,6 +329,14 @@ function parseSentence(raw: string, limit: number): StorySentence {
   const s: StorySentence = { text: "" };
   for (let m = MARKER_RE.exec(clean); m; m = MARKER_RE.exec(clean)) {
     clean = clean.slice(0, m.index).trimEnd();
+    if (m[3] !== undefined) {
+      s.link = true;
+      continue;
+    }
+    if (m[4] !== undefined) {
+      s.ref = m[4];
+      continue;
+    }
     const kind = m[1]!.toLowerCase();
     if (kind === "pause") s.pauseMs = Math.round(clamp(Number(m[2] ?? PAUSE_MS.default / 1000) * 1000, PAUSE_MS.min, PAUSE_MS.max));
     else s.pace = kind as StorySentencePace;
@@ -371,7 +388,7 @@ export function sanitizeStory(raw: unknown): Sanitized {
       const named = v.area !== undefined ? v.area : v.cell;
       const cells = named === undefined ? null : gridCells(named);
       if (named !== undefined && cells === null) notes.push(`scene ${si + 1}, shape ${vi + 1}: "${String(named).slice(0, 12)}" is not a cell (A1 to F6) or an area (A1:C3)`);
-      const shape = shapeOf(cells ? fillFromGrid(v, cells, v.kind === "prop" && typeof v.name === "string" && (PROP_NAMES as readonly string[]).includes(v.name) ? PROPS[v.name as PropName] : undefined) : v);
+      const shape = shapeOf(cells ? fillFromGrid(v, cells, v.kind === "prop" && typeof v.name === "string" && (PROP_NAMES as readonly string[]).includes(v.name) ? PROPS[v.name as PropName] : undefined) : v, (m) => notes.push(`scene ${si + 1}, shape ${vi + 1}: ${m}`));
       if (typeof shape === "string") {
         notes.push(`scene ${si + 1}, shape ${vi + 1} dropped: ${shape}`);
         continue;
@@ -473,7 +490,7 @@ export function sanitizeStory(raw: unknown): Sanitized {
   }
   if (scenes.length === 0) return { story: null, notes: [...notes, "the story has no scene with a sentence"] };
   const story: Story = { title, ...(Object.keys(color_map).length > 0 ? { color_map } : {}), scenes };
-  const all = [story.title, ...scenes.flatMap((s) => [s.heading, ...s.sentences.map((sen) => sen.text), ...s.visuals.flatMap((v) => [v.label ?? "", v.kind === "text" ? v.text : "", v.kind === "math" ? v.latex : "", v.kind === "callout" ? v.text : ""])])].join("\n");
+  const all = [story.title, ...scenes.flatMap((s) => [s.heading, ...s.sentences.map((sen) => sen.text), ...s.sentences.flatMap((sen) => (sen.ref === undefined ? [] : [sen.ref])), ...s.visuals.flatMap((v) => [v.label ?? "", v.kind === "text" ? v.text : "", v.kind === "math" ? v.latex : "", v.kind === "callout" ? v.text : ""])])].join("\n");
   const found = [...findPersonalData(all), ...findSecrets(all)];
   if (found.length > 0) return { story: null, notes: [`the story holds personal data or a secret (${[...new Set(found.map((f) => f.kind))].join(", ")})`] };
   return { story, notes };
@@ -483,7 +500,7 @@ export function sanitizeStory(raw: unknown): Sanitized {
 export const STORY_GAPS = { lead: 350, sentence: 320, tail: 800 } as const;
 export const APPEAR_MS: Record<StoryHow, number> = { fade: 250, write: 800, indicate: 500, draw: 900, pop: 200, slide: 500, arc: 700, flood: 2200, grow: 2200 };
 
-export type PlacedSentence = { text: string; startMs: number; durMs: number; pauseMs?: number; pace?: StorySentencePace };
+export type PlacedSentence = { text: string; startMs: number; durMs: number; pauseMs?: number; pace?: StorySentencePace; ref?: string; link?: true };
 export type PlacedMove = Omit<StoryMove, "at"> & { atMs: number };
 export type PlacedVisual = Omit<StoryVisual, "in" | "out" | "moves"> & { inMs: number; inS: number; outMs: number | null; appearMs: number; moves: PlacedMove[]; missingWords?: string[] };
 export type PlacedScene = { role: StoryRole; heading: string; startMs: number; endMs: number; sentences: PlacedSentence[]; visuals: PlacedVisual[]; stagger_ms?: number; camera?: StoryCamera; bg?: SceneBg; highlights?: StoryHighlight[] };
@@ -498,7 +515,7 @@ export function placeStory(story: Story, durations: ReadonlyArray<ReadonlyArray<
     const sentences = sc.sentences.map((s, i) => {
       const dur = durations[si]?.[i];
       if (dur === undefined) throw new Error(`no duration for sentence ${i} of scene ${si}`);
-      const placed: PlacedSentence = { text: s.text, startMs: at, durMs: dur, ...(s.pauseMs ? { pauseMs: s.pauseMs } : {}), ...(s.pace ? { pace: s.pace } : {}) };
+      const placed: PlacedSentence = { text: s.text, startMs: at, durMs: dur, ...(s.pauseMs ? { pauseMs: s.pauseMs } : {}), ...(s.pace ? { pace: s.pace } : {}), ...(s.ref !== undefined ? { ref: s.ref } : {}), ...(s.link ? { link: true as const } : {}) };
       at += dur + STORY_GAPS.sentence;
       return placed;
     });
@@ -521,6 +538,7 @@ export function placeStory(story: Story, durations: ReadonlyArray<ReadonlyArray<
       const { in: inCue, out: outCue, moves, ...rest } = v;
       missing = [];
       const placed = { ...rest, inMs: cueMs(inCue), inS: Math.min(inCue.s, sentences.length - 1), outMs: outCue ? cueMs(outCue) : null, appearMs: APPEAR_MS[v.how], moves: moves.map(({ at: a, ...m }) => ({ ...m, atMs: cueMs(a) })) } as PlacedVisual;
+      if (v.kind === "object3d") (placed as unknown as { acts: Object3dAct[] }).acts = v.acts.map((a) => ({ ...a, atMs: cueMs(a.at) }));
       return missing.length ? { ...placed, missingWords: missing } : placed;
     });
     // Stagger: shapes sharing the same sentence index appear offset by stagger_ms * rank

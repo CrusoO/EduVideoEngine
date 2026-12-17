@@ -5,7 +5,7 @@
   "approvalStatus": "draft",
   "id": "st.claim.cause",
   "kind": "conceptClaim",
-  "text": "In a metal the moving charges collide with the atoms of the material and every collision holds the flow back, so a longer or thinner wire has more resistance.",
+  "text": "A longer wire has more resistance and a thicker wire has less; a picture that helps is the moving charges bumping into the atoms of the metal, with a longer or thinner wire giving more bumps.",
   "expressions": {},
   "claimMode": "grounded",
   "importance": "support",
@@ -13,5 +13,5 @@
     "st.claim.resist"
   ],
   "sourceNote": "Written for this project as claim c.res.cause of the Ohm's law story (ADR 0085); its statements are claims of the knowledge base (mock content, ADR 0080).",
-  "hash": "0968d6d273d13fe3caf851fd92e8d5dfe52c3ea0af69df4d78d823631ce91d0a"
+  "hash": "f50c3357703c5303c92b2e732d532d95b98bd4e4a33ca6324605b97e6e6914d3"
 }

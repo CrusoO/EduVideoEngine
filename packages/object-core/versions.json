@@ -1,0 +1,89 @@
+{
+  "coreVersion": "0.1.0",
+  "objects": {
+    "heart": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-0498301471a13e8973def8695cab7372c99f5ca2326829ef794304f7dbbfe339"
+    },
+    "lungs": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-24b618a09b6fa54c587a85ed40679684606b2f70a067d84fa4a96e4d3ae54616"
+    },
+    "neuron": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-f01a7f6ddad0c45019d9d23f1d800aab5c9e34e3efbcd985f033205b536b5484"
+    },
+    "kidney": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-5051e3acd3b01e75621e3b623f8caeeeee7cbe74ff60da7738fcd1f672deb80b"
+    },
+    "eye": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-aadd6ba05e927d6357cb6a27b19dafb538ada7b73d75efa2bf19e36db313f4a0"
+    },
+    "plant-cell": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-cbdcac5ee04fa45a525e6be16eb38a57ec02acbfe5c20891b3c22a19456b6be7"
+    },
+    "animal-cell": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-cd80df0cb68f806607aee30baa53594c84af528f2f2c91866327d07fe2d994d8"
+    },
+    "cube": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-06904a93d02cb98287926da631caa92d348965ee2216c22c86833a3207fd94c4"
+    },
+    "cuboid": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-9a5370b0d218bf1261b865e885144e2740923ad6a9fc3226a2fd298eed54b4ac"
+    },
+    "triangular-prism": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-3f39669659ab75484c3b4b5139e22f3c8d37d4e4d79c24389a525efdc94221f2"
+    },
+    "square-pyramid": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-b39ebe7e2bc3db7357fd16d62191c7eb1e1c8a7c3973f27b330997fcdaec60d7"
+    },
+    "cylinder": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-efad11011f757d6ce354aa91b13c19ce1b37e9fc1cc61c35e5b3c3ae90f3f603"
+    },
+    "cone": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-95bf10448b518b7073d67722db029d224084f5a1b963424c18088374215bda1f"
+    },
+    "sphere": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-b29359bf3eb0b7098f587fc8be1aaaa06bbfca553bd9fd8f5ecea9442e933f5e"
+    },
+    "water-molecule": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-cd20f189d19ca961308bfefffa6e7a02b3793bbc3cf22b60c75b4e0c8e68fb45"
+    },
+    "carbon-dioxide": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-66990cce59d0759a823540035308400e86d52abb936d3874250d785d1f2f7714"
+    },
+    "methane": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-2ce34df10342ca710b623208478dc93e00cd14a8318ba8d81c37cb73754c8a54"
+    },
+    "ammonia": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-ff60c5251ef4e2123f099f006ae43ab55d3fb4a7efe190c9511cade51055ae34"
+    },
+    "oxygen-molecule": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-5df04cba13ab05ec092d67d86cf6114e9044ab9d8cbc23ef9c30936bf375775d"
+    },
+    "hydrogen-molecule": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-cb42f9faead4644ff7a2010e5ed2999216fcee31603cdabe0c0efea5449efd10"
+    },
+    "glucose": {
+      "contentVersion": "1.0.0",
+      "meshHash": "sha256-359b7380de2b92fbbb3904246595b3396326521a4fb2b787344e75a809f1cc35"
+    }
+  }
+}

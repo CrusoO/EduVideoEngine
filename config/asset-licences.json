@@ -1,0 +1,162 @@
+{
+  "_comment": "The asset licence ledger (ADR 0129). Everything a build or an output depends on besides the text of content records (ADR 0078): npm packages, fonts, model files and 3D meshes. `pnpm assets:check` and the test asset-ledger.test.ts fail on anything found that is not listed here, on a package whose declared licence changed, and on a licence outside the allowed lists. A line is added by a person who has read the licence; an engineer-written line is not counsel's opinion. Direct dependencies only: transitive packages are not covered.",
+  "shipsLicences": [
+    "MIT",
+    "ISC",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "CC0-1.0"
+  ],
+  "toolLicences": [
+    "GPL-3.0-or-later",
+    "CC-BY-4.0"
+  ],
+  "fontLicences": [
+    "OFL-1.1"
+  ],
+  "packages": {
+    "@noble/hashes": {
+      "licence": "MIT",
+      "role": "ships",
+      "note": "SHA-256 for bundle hashes, used by the lesson player as well as the build."
+    },
+    "@playwright/test": {
+      "licence": "Apache-2.0",
+      "role": "tool",
+      "note": "Drives the browser that draws frames and runs the browser tests; downloads browsers that are not part of any output."
+    },
+    "@stryker-mutator/core": {
+      "licence": "Apache-2.0",
+      "role": "tool"
+    },
+    "@stryker-mutator/vitest-runner": {
+      "licence": "Apache-2.0",
+      "role": "tool"
+    },
+    "@types/katex": {
+      "licence": "MIT",
+      "role": "tool"
+    },
+    "@types/node": {
+      "licence": "MIT",
+      "role": "tool"
+    },
+    "@types/three": {
+      "licence": "MIT",
+      "role": "tool"
+    },
+    "esbuild": {
+      "licence": "MIT",
+      "role": "tool",
+      "note": "Bundles object-core at build."
+    },
+    "fast-check": {
+      "licence": "MIT",
+      "role": "tool"
+    },
+    "ffmpeg-static": {
+      "licence": "GPL-3.0-or-later",
+      "role": "tool",
+      "note": "Downloads an ffmpeg program that encodes our video and audio; it runs only on a machine we run, as a build tool, and only its output is shipped. No installer, app or server image holding it goes to anyone else without counsel's answer (ADR 0117 step 2)."
+    },
+    "jsdom": {
+      "licence": "MIT",
+      "role": "tool"
+    },
+    "katex": {
+      "licence": "MIT",
+      "role": "ships",
+      "note": "Typesets formulas once at build; its styles and woff2 fonts go into a story package only when the story has a formula."
+    },
+    "three": {
+      "licence": "MIT",
+      "role": "ships",
+      "note": "Bundled into the object-core script that a story page embeds for a 3D region (ADR 0122)."
+    },
+    "typescript": {
+      "licence": "Apache-2.0",
+      "role": "tool"
+    },
+    "vite": {
+      "licence": "MIT",
+      "role": "tool"
+    },
+    "vite-node": {
+      "licence": "MIT",
+      "role": "tool"
+    },
+    "vitest": {
+      "licence": "MIT",
+      "role": "tool"
+    },
+    "zod": {
+      "licence": "MIT",
+      "role": "tool",
+      "note": "Validates requests and bundles at build; kept out of the player (ADR 0046 budget)."
+    },
+    "zod-to-json-schema": {
+      "licence": "ISC",
+      "role": "tool",
+      "note": "Writes the JSON schema of the bundle at build."
+    }
+  },
+  "fonts": {
+    "inter-latin-400.woff2": {
+      "licence": "OFL-1.1",
+      "source": "Inter, rsms/inter; packages/components/fonts/LICENSES.txt"
+    },
+    "inter-latin-600.woff2": {
+      "licence": "OFL-1.1",
+      "source": "Inter, rsms/inter; packages/components/fonts/LICENSES.txt"
+    },
+    "noto-sans-devanagari-deva-400.woff2": {
+      "licence": "OFL-1.1",
+      "source": "Noto Sans Devanagari, Google Noto project; packages/components/fonts/LICENSES.txt"
+    },
+    "noto-sans-devanagari-deva-500.woff2": {
+      "licence": "OFL-1.1",
+      "source": "Noto Sans Devanagari, Google Noto project; packages/components/fonts/LICENSES.txt"
+    },
+    "noto-sans-devanagari-latin-400.woff2": {
+      "licence": "OFL-1.1",
+      "source": "Noto Sans Devanagari, Google Noto project; packages/components/fonts/LICENSES.txt"
+    },
+    "noto-sans-devanagari-latin-500.woff2": {
+      "licence": "OFL-1.1",
+      "source": "Noto Sans Devanagari, Google Noto project; packages/components/fonts/LICENSES.txt"
+    },
+    "atkinson-hyperlegible-latin-400.woff2": {
+      "licence": "OFL-1.1",
+      "source": "Atkinson Hyperlegible, Braille Institute; packages/pipeline/fonts/LICENSE.txt (ADR 0098)"
+    },
+    "atkinson-hyperlegible-latin-700.woff2": {
+      "licence": "OFL-1.1",
+      "source": "Atkinson Hyperlegible, Braille Institute; packages/pipeline/fonts/LICENSE.txt (ADR 0098)"
+    }
+  },
+  "models": {
+    "kokoro/kokoro-v1.0.fp16.onnx": {
+      "licence": "Kokoro-82M weights are Apache-2.0 (model card, ADR 0117). Not cleared by the owner.",
+      "source": "config/voices.json, voice af_heart (ADR 0117, 0120)"
+    },
+    "kokoro/voices-v1.0.bin": {
+      "licence": "Kokoro-82M weights are Apache-2.0 (model card, ADR 0117). Not cleared by the owner.",
+      "source": "config/voices.json, voice af_heart (ADR 0117, 0120)"
+    },
+    "piper/models/hi_IN-priyamvada-medium.onnx": {
+      "licence": "The model card gives the licence http://creativecommons.org/licenses/by-nc-sa/4.0/ (CC BY-NC-SA 4.0, non-commercial); ADR 0013 records the same. Not usable in a shipped commercial product.",
+      "source": "config/voices.json, voice hi_IN-priyamvada-medium (ADR 0117, 0120)"
+    },
+    "piper/models/ne_NP-chitwan-medium.onnx": {
+      "licence": "unstated (the model card states the dataset licence only)",
+      "source": "config/voices.json, voice ne_NP-chitwan-medium (ADR 0117, 0120)"
+    },
+    "piper/voice.onnx": {
+      "licence": "Jenny (Dioco) dataset: commercial use permitted, attribution required where the voice is heard. BUT the model was fine-tuned from the lessac voice, trained on Blizzard 2013 data under a research-only licence agreement: whether weights derived from it may ship in a product is unresolved (ADR 0013; th",
+      "source": "config/voices.json, voice en_GB-jenny_dioco-medium (ADR 0117, 0120)"
+    }
+  },
+  "meshes": {}
+}

@@ -1,0 +1,68 @@
+{
+  "requestId": "o3d-heart",
+  "idempotencyKey": "o3d-heart-v1",
+  "curriculum": {
+    "board": "CBSE",
+    "grade": 10,
+    "subject": "biology"
+  },
+  "trace": {
+    "origin": "engine-fixture",
+    "env": "local"
+  },
+  "story": {
+    "title": "How the heart pumps blood",
+    "scenes": [
+      {
+        "heading": "The heart",
+        "sentences": [
+          "Blood returns to the heart through the vena cava.",
+          "The right ventricle pumps it to the lungs.",
+          "Then the aorta carries it round the body."
+        ],
+        "visuals": [
+          {
+            "kind": "object3d",
+            "id": "heart",
+            "object": "heart",
+            "area": "B1:D3",
+            "in": {
+              "s": 0
+            },
+            "labels": [
+              "vena-cava",
+              "right-ventricle",
+              "aorta"
+            ],
+            "acts": [
+              {
+                "s": 0,
+                "do": "xray"
+              },
+              {
+                "s": 0,
+                "do": "flow:vena-cava>right-atrium>right-ventricle"
+              },
+              {
+                "s": 1,
+                "do": "glow:right-ventricle"
+              },
+              {
+                "s": 2,
+                "do": "focus:aorta"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "options": {
+    "locale": "en-IN",
+    "style": "animated",
+    "qa": "strict",
+    "render": {
+      "profile": "fast"
+    }
+  }
+}

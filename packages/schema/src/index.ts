@@ -1,4 +1,5 @@
 export * from "./expr";
+export * from "./names";
 export * from "./bundle";
 export * from "./timeline";
 export * from "./hash";

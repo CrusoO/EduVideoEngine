@@ -1,6 +1,7 @@
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils";
-import { LEGACY_SPEC_VERSION, type LessonBundle, type SceneSpec } from "./bundle";
+import type { LessonBundle, SceneSpec } from "./bundle";
+import { LEGACY_SPEC_VERSION } from "./names";
 import { termIds } from "./expr";
 
 /**

@@ -11,14 +11,15 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import ffmpegPath from "ffmpeg-static";
 import { REPO_ROOT, childEnv, readEnv } from "../packages/adapters/src";
 import { STAGE_TIMEOUT_MS, acquireSlot, describeCrash, killTree } from "../packages/pipeline/job/guard";
-import { loadKb, loadStores, validateKb } from "../packages/content/src";
+import { approvalKeys, loadKb, loadStores, validateKb } from "../packages/content/src";
 import { buildProvenance } from "../packages/pipeline/job/provenance";
-import { LessonRequest, PAGE_READY_MARK, SENTENCE_CACHE_OPT_IN, chooseEngine, sentenceCacheArgs, resolveStoryOptions, storyOutputOptions, bundleIdFor, buildSources, kokoroMissing, kokoroTools, lessonFolderName, qaChecks, reduceJob, resolveRequest, sourceQaChecks, sourceSheet, storySheet, storyAdvisories, strictGates, strictEntries, strictDetail, type GateFailure, type GateResult, sanitizeStory, storyForRender, objectsSafetyLine, narrationOf, stageKey, type ErrorCode, type JobEvent, type JobStage } from "../packages/pipeline";
+import { objectCoreKey } from "../packages/pipeline/job/object3d-render";
+import { LessonRequest, PAGE_READY_MARK, SENTENCE_CACHE_OPT_IN, chooseEngine, sentenceCacheArgs, resolveStoryOptions, storyOutputOptions, bundleIdFor, buildSources, kokoroMissing, kokoroTools, lessonFolderName, qaChecks, reduceJob, resolveRequest, sourceQaChecks, sourceSheet, storySheet, storyAdvisories, strictGates, strictEntries, claimFromRecord, closedWorldCheck, closedWorldDetail, closedWorldEntry, linkPhrasesFor, type ClosedWorldFailure, type ClosedWorldResult, strictDetail, type GateFailure, type GateResult, sanitizeStory, storyForRender, objectsSafetyLine, narrationOf, stageKey, type ErrorCode, type JobEvent, type JobStage } from "../packages/pipeline";
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith("--"));
@@ -52,18 +53,20 @@ const emit = (stage: JobEvent["stage"], status: JobEvent["status"], extra: { cod
 };
 /** Set when a story job with `captions: "sidecar"` has written captions.vtt (ADR 0114): goes into result.json. */
 let captionsMeta: { file: "captions.vtt"; language: string; format: "webvtt" } | undefined;
+/** Set when a story job with `storyPackage: true` has written story-package/ (ADR 0130): goes into result.json. */
+let storyPackageMeta: { dir: "story-package"; manifest: "story-package/manifest.json"; downloadBytes: number } | undefined;
 /** Set when strict QA (options.qa: "strict", ADR 0118) found failures: each failed check goes into result.json. */
-let qaFailures: GateFailure[] | undefined;
+let qaFailures: Array<GateFailure | ClosedWorldFailure> | undefined;
 const finish = (code: ErrorCode | undefined, detail?: string): never => {
   releaseSlot?.();
   const state = reduceJob(events);
-  writeFileSync(join(jobDir, "result.json"), JSON.stringify({ requestId: safeId, status: code ? (code === "cancelled" ? "cancelled" : "failed") : "done", code, detail, state, files: files(), ...(captionsMeta ? { captions: captionsMeta } : {}), ...(qaFailures ? { qaFailures } : {}) }, null, 2) + "\n");
+  writeFileSync(join(jobDir, "result.json"), JSON.stringify({ requestId: safeId, status: code ? (code === "cancelled" ? "cancelled" : "failed") : "done", code, detail, state, files: files(), ...(captionsMeta ? { captions: captionsMeta } : {}), ...(storyPackageMeta ? { storyPackage: storyPackageMeta } : {}), ...(qaFailures ? { qaFailures } : {}) }, null, 2) + "\n");
   process.exit(code === undefined ? 0 : code === "cancelled" ? 3 : 1);
 };
 let pkg = "package";
 const files = (): Record<string, { path: string; bytes: number; sha256: string }> => {
   const out: Record<string, { path: string; bytes: number; sha256: string }> = {};
-  for (const [k, rel] of [["video", "lesson.mp4"], ...(captionsMeta ? [["captions", "captions.vtt"] as const] : []), ["sources", "sources.json"], ["provenance", "provenance.json"], ["lesson", join(pkg, "lesson.json")], ["report", join(pkg, "report.json")]] as const) {
+  for (const [k, rel] of [["video", "lesson.mp4"], ...(captionsMeta ? [["captions", "captions.vtt"] as const] : []), ...(storyPackageMeta ? [["storyPackage", storyPackageMeta.manifest] as const] : []), ["sources", "sources.json"], ["provenance", "provenance.json"], ["lesson", join(pkg, "lesson.json")], ["report", join(pkg, "report.json")]] as const) {
     const p = join(jobDir, rel);
     if (existsSync(p)) out[k] = { path: rel.replace(/\\/g, "/"), bytes: statSync(p).size, sha256: sha(p) };
   }
@@ -161,8 +164,13 @@ if (!parsed.success) {
 const request = parsed.data!;
 writeFileSync(join(jobDir, "request.json"), JSON.stringify(request, null, 2) + "\n"); // kept beside the events so a job can be traced and retried from its folder
 const requestHash = createHash("sha256").update(JSON.stringify(request)).digest("hex");
+/** The request without options.storyPackage (ADR 0131): the option changes no frame and no sound, so a request that differs from the last one only there reuses its stages ("only" first, the video later). */
+const reuseHash = ((): string => {
+  const { storyPackage: _ignored, ...options } = request.options;
+  return createHash("sha256").update(JSON.stringify({ ...request, options })).digest("hex");
+})();
 const stateFile = join(jobDir, "state.json");
-type Keys = { idempotencyKey?: string; requestHash?: string; stages: Partial<Record<JobStage, string>> };
+type Keys = { idempotencyKey?: string; requestHash?: string; reuseHash?: string; stages: Partial<Record<JobStage, string>> };
 let keys: Keys = existsSync(stateFile) ? (JSON.parse(readFileSync(stateFile, "utf8")) as Keys) : { stages: {} };
 if (keys.idempotencyKey !== undefined && keys.idempotencyKey !== request.idempotencyKey) {
   emit("job", "started");
@@ -172,11 +180,13 @@ if (prior?.status === "done" && keys.requestHash === requestHash && !args.includ
   emit("job", "started");
   emit("job", "done", { detail: "found the finished job for this idempotency key" });
   if (request.story && request.options.captions === "sidecar" && existsSync(join(jobDir, "captions.vtt"))) captionsMeta = { file: "captions.vtt", language: request.options.locale, format: "webvtt" };
+  const priorManifest = join(jobDir, "story-package", "manifest.json");
+  if (request.story && request.options.storyPackage && existsSync(priorManifest)) storyPackageMeta = { dir: "story-package", manifest: "story-package/manifest.json", downloadBytes: (JSON.parse(readFileSync(priorManifest, "utf8")) as { downloadBytes: number }).downloadBytes };
   finish(undefined);
 }
 if (args.includes("--fresh")) keys = { stages: {} };
-if (keys.requestHash !== requestHash) keys = { stages: {} }; // another request under the same id: nothing is reused
-keys = { idempotencyKey: request.idempotencyKey, requestHash, stages: keys.stages };
+if (keys.requestHash !== requestHash && keys.reuseHash !== reuseHash) keys = { stages: {} }; // another request under the same id: nothing is reused
+keys = { idempotencyKey: request.idempotencyKey, requestHash, reuseHash, stages: keys.stages };
 const save = (): void => writeFileSync(stateFile, JSON.stringify(keys, null, 2) + "\n");
 rmSync(join(jobDir, "result.json"), { force: true });
 emit("job", "started");
@@ -293,7 +303,7 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
   const script = (stage: "build" | "render"): Promise<number> =>
     supervise(`${kind}-video.ts`, [jobDir, "--stage", stage, "--voice", voice, "--theme", request.options.theme, "--fps", String(request.options.fps), "--style", request.options.style, "--chrome", storyOptions.chrome, "--captions", request.options.captions, "--font", storyOptions.font, ...(storyOptions.voiceSpeed !== undefined ? ["--speed", String(storyOptions.voiceSpeed)] : []), ...(storyOptions.voiceName !== undefined ? ["--voice-name", storyOptions.voiceName] : []), ...(request.options.spokenMath ? ["--spoken-math", request.options.spokenMath] : []), ...(request.options.render?.profile && request.options.render.profile !== "standard" ? ["--render", request.options.render.profile] : []), ...(request.options.render?.pageReadyTimeoutMs ? ["--page-ready-timeout-ms", String(request.options.render.pageReadyTimeoutMs)] : []), ...sentenceCacheArgs(request, args.includes(SENTENCE_CACHE_OPT_IN))], { LLM_MODE: "replay" });
   const timelineFile = join(dir, "timeline.json");
-  const buildKey = stageKey("build", { kind, source: sourceText, story, voice, theme: request.options.theme, ...(kind === "story" ? { options: storyOutputOptions(request.options) } : {}), v: 3 });
+  const buildKey = stageKey("build", { kind, source: sourceText, story, voice, theme: request.options.theme, ...(kind === "story" ? { options: storyOutputOptions(request.options) } : {}), ...(kind === "story" && objectCoreKey(story as never) ? { objectCore: objectCoreKey(story as never) } : {}), v: 3 });
   current = "build";
   if (keys.stages.build === buildKey && existsSync(timelineFile)) emit("build", "skipped", { detail: "same inputs as the last run" });
   else {
@@ -319,10 +329,37 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
       fail("qa", "qa_failed", strictDetail(strict));
     }
   }
+  // closed-world check (ADR 0126): every sentence rests on an approved claim or an approved connector phrase. Without options.closedWorld this block does nothing.
+  let closedWorld: ClosedWorldResult | undefined;
+  if (kind === "story" && request.options.closedWorld) {
+    current = "qa";
+    if (!strict) emit("qa", "started");
+    // read here, not from the module-level `stores`: a host job runs before that constant exists
+    const cwStores = loadStores(resolve(REPO_ROOT, "content"), resolve(REPO_ROOT, "content-generated"));
+    if (cwStores.problems.length > 0) fail("qa", "knowledge_base_invalid", `the content store has ${cwStores.problems.length} problem(s); run pnpm content:validate`);
+    // approval files (ADR 0134): a claim approved at its current hash by a person or by a sampled batch counts as approved; a broken file stops the job
+    const approvalsDir = resolve(REPO_ROOT, "approvals");
+    const approvalFiles = existsSync(approvalsDir) ? readdirSync(approvalsDir).filter((f) => f.endsWith(".json")).sort().map((name) => ({ name, data: JSON.parse(readFileSync(join(approvalsDir, name), "utf8")) as unknown })) : [];
+    const approved = approvalKeys(approvalFiles);
+    if (approved.problems.length > 0) fail("qa", "knowledge_base_invalid", `approvals/: ${approved.problems.join("; ")}`);
+    const claims = new Map(cwStores.records.filter((r) => r.kind === "conceptClaim").map((r) => [r.id, claimFromRecord(r, approved.keys)] as const));
+    const links = linkPhrasesFor(JSON.parse(readFileSync(resolve(REPO_ROOT, "config", "story-links.json"), "utf8")), request.options.locale);
+    closedWorld = closedWorldCheck(timeline.placed!, claims, links);
+    if (!closedWorld.ok) {
+      qaFailures = closedWorld.failures;
+      writeFileSync(join(jobDir, "qa.json"), JSON.stringify([...(strict ? strictEntries(strict) : []), closedWorldEntry(closedWorld)], null, 2) + "\n");
+      fail("qa", "qa_failed", closedWorldDetail(closedWorld));
+    }
+  }
   const mp4 = join(dir, "lesson.mp4");
   const renderKey = stageKey("render", { build: buildKey, fps: request.options.fps, theme: request.options.theme });
+  // package only (ADR 0131): no video is made, so there is no render and no check of an MP4; story/lesson.mp4 of an earlier run stays as the render cache
+  const packageOnly = kind === "story" && request.options.storyPackage === "only";
   current = "render";
-  if (keys.stages.render === renderKey && existsSync(mp4)) emit("render", "skipped", { detail: "same inputs as the last run" });
+  if (packageOnly) {
+    rmSync(join(jobDir, "lesson.mp4"), { force: true }); // an MP4 from an earlier run of this folder is not this request's output
+    emit("render", "skipped", { detail: 'package only: no video was asked for; the same request without "only" renders it from this build' });
+  } else if (keys.stages.render === renderKey && existsSync(mp4)) emit("render", "skipped", { detail: "same inputs as the last run" });
   else {
     emit("render", "started", { detail: `${request.options.fps} frames a second where something moves, ${request.options.theme} theme` });
     rmSync(mp4, { force: true });
@@ -333,22 +370,24 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
     emit("render", "done");
   }
   current = "qa";
-  if (!strict) emit("qa", "started");
+  if (!strict && !closedWorld) emit("qa", "started");
   const facts = { sentences: (timeline.units ?? timeline.audio ?? []).length, lengthS: timeline.totalMs / 1000, voice: timeline.voice };
   const sheet = kind === "story" ? storySheet(request.requestId, story!, facts) : sourceSheet(request.requestId, sourceText!, facts);
   writeFileSync(join(jobDir, "sources.json"), JSON.stringify(sheet, null, 2) + "\n");
   // how the video was made, with no text of the story in it (ADR 0116)
   const contentSha256 = createHash("sha256").update(JSON.stringify(kind === "story" ? story : sourceText)).digest("hex");
   writeFileSync(join(jobDir, "provenance.json"), JSON.stringify(buildProvenance({ requestId: request.requestId, kind, voice: timeline.voice, locale: request.options.locale, contentSha256, font: storyOptions.font, captions: request.options.captions }), null, 2) + "\n");
-  const probe = spawnSync(ffmpegPath ?? "ffmpeg", ["-hide_banner", "-i", mp4], { encoding: "utf8" }).stderr ?? "";
+  const probe = packageOnly ? "" : (spawnSync(ffmpegPath ?? "ffmpeg", ["-hide_banner", "-i", mp4], { encoding: "utf8" }).stderr ?? "");
   const dur = /Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/.exec(probe);
-  const checks = sourceQaChecks({
-    mp4Bytes: statSync(mp4).size,
-    hasVideo: /Stream #\d+:\d+.*Video:/.test(probe),
-    hasAudio: /Stream #\d+:\d+.*Audio:/.test(probe),
-    mp4DurationS: dur ? Number(dur[1]) * 3600 + Number(dur[2]) * 60 + Number(dur[3]) : null,
-    expectedS: timeline.totalMs / 1000,
-  });
+  const checks = packageOnly
+    ? []
+    : sourceQaChecks({
+        mp4Bytes: statSync(mp4).size,
+        hasVideo: /Stream #\d+:\d+.*Video:/.test(probe),
+        hasAudio: /Stream #\d+:\d+.*Audio:/.test(probe),
+        mp4DurationS: dur ? Number(dur[1]) * 3600 + Number(dur[2]) * 60 + Number(dur[3]) : null,
+        expectedS: timeline.totalMs / 1000,
+      });
   // advisory notes on the story as a lesson (ADR 0114): entries with severity "advisory", ok always true, so they never change the verdict
   const advisories = kind === "story" ? storyAdvisories(story!, { locale: request.options.locale }).map((a) => ({ id: `advisory:${a.kind}`, ok: true, severity: "advisory", kind: a.kind, scene: a.scene, ...(a.shape ? { shape: a.shape } : {}), message: a.message })) : [];
   // what the engine dropped, moved or noticed while it built the story (ADR 0115): the same advisory entries, so the host sees them in qa.json and not only in story/timeline.json
@@ -362,8 +401,9 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
           ...(timeline.qa?.timing ?? []).map(asEntry),
         ]
       : [];
-  writeFileSync(join(jobDir, "qa.json"), JSON.stringify([...checks, ...(strict ? strictEntries(strict).slice(0, -1) : []), ...advisories, ...built, ...(strict ? strictEntries(strict).slice(-1) : [])], null, 2) + "\n");
-  writeFileSync(join(jobDir, "lesson.mp4"), readFileSync(mp4));
+  const qaEntries: unknown[] = [...checks, ...(closedWorld ? [closedWorldEntry(closedWorld)] : []), ...(strict ? strictEntries(strict).slice(0, -1) : []), ...advisories, ...built, ...(strict ? strictEntries(strict).slice(-1) : [])];
+  writeFileSync(join(jobDir, "qa.json"), JSON.stringify(qaEntries, null, 2) + "\n");
+  if (!packageOnly) writeFileSync(join(jobDir, "lesson.mp4"), readFileSync(mp4));
   if (kind === "story" && request.options.captions === "sidecar") {
     // captions.vtt beside lesson.mp4 (ADR 0114); a missing file is a failed delivery, not a silent video without captions
     const vtt = join(dir, "captions.vtt");
@@ -373,7 +413,19 @@ async function hostJob(kind: "source" | "story"): Promise<never> {
   }
   const bad = checks.filter((c) => !c.ok);
   if (bad.length > 0) fail("qa", "qa_failed", bad.map((c) => `${c.id}: ${c.message}`).join("; "));
-  emit("qa", "done", { detail: `${checks.length} checks passed` });
+  if (kind === "story" && request.options.storyPackage) {
+    // the story package (ADR 0127, 0130): the same page and voice, as static files for a device; made after every check has passed, so a story that failed one is never packaged
+    const code = await supervise("story-package.ts", [jobDir], { LLM_MODE: "replay" });
+    const manifestFile = join(jobDir, "story-package", "manifest.json");
+    if (code !== 0 || !existsSync(manifestFile)) fail("qa", "qa_failed", `the story package could not be made (exit ${code}); see events.jsonl`);
+    storyPackageMeta = { dir: "story-package", manifest: "story-package/manifest.json", downloadBytes: (JSON.parse(readFileSync(manifestFile, "utf8")) as { downloadBytes: number }).downloadBytes };
+    if (packageOnly) {
+      // the package's own checks (manifest, hashes, budget, no network) stand where the checks of the MP4 stood
+      qaEntries.unshift({ id: "story_package", ok: true, message: `package only: no MP4 was made; the story package was checked (${storyPackageMeta.downloadBytes} bytes to download)` });
+      writeFileSync(join(jobDir, "qa.json"), JSON.stringify(qaEntries, null, 2) + "\n");
+    }
+  }
+  emit("qa", "done", { detail: packageOnly ? "the story package was checked; no video was made" : `${checks.length} checks passed` });
   emit("job", "done");
   return finish(undefined);
 }

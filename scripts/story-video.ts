@@ -14,15 +14,16 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import ffmpegPath from "ffmpeg-static";
 import { chromium } from "@playwright/test";
-import { REPO_ROOT, readEnv } from "../packages/adapters/src";
+import { REPO_ROOT, readEnv, voiceWorkers } from "../packages/adapters/src";
+import { hasObject3d, launchOptionsFor, readObjectCoreScript, renderPagesFor } from "../packages/pipeline/job/object3d-render";
 import { FRAME, KOKORO_VOICES, RENDER_SETTINGS, pageReadyMessage, pageReadyTimeoutMs, pipeRepeats, LessonRequest, resolveStoryOptions, storyForRender, frameTicks, kokoroSynthesizer, kokoroTools, sentenceCacheEnabled, withSentenceCache, piperLangModel, piperLangSynthesizer, isAllowedForUse, voiceById, piperSynthesizer, piperTools, placeStory, placedQA, resolveLayout, sanitizeStory, speechText, speedFor, spokenMathForVoice, sentenceCaptionCues, storyPageHtml, storyQA, toWebVtt, type PlacedStory, type QANote, type StorySentencePace } from "../packages/pipeline";
 import { wavInfo } from "../packages/voice/src";
 import { mixVoice, trimSilence } from "./voice-finish";
 
 const args = process.argv.slice(2);
 const jobDir = resolve(args.find((a) => !a.startsWith("--")) ?? "");
-/** How many voice workers speak sentences at once (3; 1 to 3 through VIDEO_VOICE_WORKERS, for a machine too short of memory to load the model three times). */
-const VOICE_WORKERS = Math.min(3, Math.max(1, Math.round(Number(process.env.VIDEO_VOICE_WORKERS) || 3)));
+/** How many voice workers speak sentences at once (3; 1 to 3 through VIDEO_VOICE_WORKERS, read through the engine's one env reader). */
+const VOICE_WORKERS = voiceWorkers(readEnv());
 const option = (name: string, fallback: string): string => {
   const at = args.indexOf(`--${name}`);
   return at >= 0 && args[at + 1] ? args[at + 1]! : fallback;
@@ -182,7 +183,7 @@ async function build(): Promise<void> {
   );
   const cssPath = createRequire(join(katexRoot, "package.json")).resolve("katex/dist/katex.min.css");
   const runtime = readFileSync(join(REPO_ROOT, "scripts", "story-runtime.js"), "utf8");
-  writeFileSync(pageFile, storyPageHtml(placed, theme, math, runtime, pathToFileURL(cssPath).href, { visualStyle, locale, chrome, captions, font }));
+  writeFileSync(pageFile, storyPageHtml(placed, theme, math, runtime, pathToFileURL(cssPath).href, { visualStyle, locale, chrome, captions, font, ...(hasObject3d(placed) ? { objectCore: readObjectCoreScript(REPO_ROOT) } : {}) }));
   if (sidecar) writeFileSync(join(dir, "captions.vtt"), toWebVtt(sentenceCaptionCues(placed)));
   const audio = jobs.map((j) => ({ wav: j.file, startMs: placed.scenes[j.si]!.sentences[j.i]!.startMs }));
   // soft checks on the story and on how it was timed: notes for the host, never a failure
@@ -238,11 +239,13 @@ async function render(): Promise<void> {
     mkdirSync(join(dir, "frames"), { recursive: true });
   }
   const repeats = pipeRepeats(ticks, fps, timeline.totalMs);
-  const browser = await chromium.launch({}).catch(() => chromium.launch({ channel: "msedge" })).catch(() => chromium.launch({ channel: "chrome" }));
+  // a story with a 3D region needs software WebGL and fewer pages (ADR 0122); every other story launches as it always did
+  const launch = launchOptionsFor(timeline.placed);
+  const browser = await chromium.launch(launch).catch(() => chromium.launch({ ...launch, channel: "msedge" })).catch(() => chromium.launch({ ...launch, channel: "chrome" }));
   try {
     // one context per worker: a page behind another in the same context is a background tab, and the browser does not draw those
     const pages = await Promise.all(
-      Array.from({ length: RENDER_PAGES }, async () => {
+      Array.from({ length: renderPagesFor(timeline.placed, RENDER_PAGES) }, async () => {
         // the page is always laid out and drawn at 1920 by 1080; a smaller profile is scaled by the encoder (ADR 0121)
         const context = await browser.newContext({ viewport: { width: FRAME.width, height: FRAME.height }, deviceScaleFactor: rs.scale });
         const page = await context.newPage();

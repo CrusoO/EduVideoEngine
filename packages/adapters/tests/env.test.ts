@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { inspect } from "node:util";
 import { join, relative, resolve } from "node:path";
-import { ConfigError, FIXTURES_DIR, FixtureStore, Ledger, LlmClient, PROFILES, REFERENCE_MODEL, Secret, loadLlmConfig, readEnv, referenceConfig, sanitize } from "../src";
+import { ConfigError, FIXTURES_DIR, FixtureStore, Ledger, LlmClient, PROFILES, REFERENCE_MODEL, Secret, loadLlmConfig, readEnv, referenceConfig, sanitize, voiceWorkers } from "../src";
 
 const KEY = "AIza" + "SyD-test-value-0123456789abcdefghij"; // built so this file never looks like a key to the scan
 const GROQ = "gsk" + "_" + "testvalue0123456789abcdefghij";
@@ -90,6 +90,21 @@ describe("readEnv", () => {
     expect(env).toMatchObject({ LLM_MODEL: "from-file", LLM_PROVIDER: "anthropic", LLM_TEMPERATURE: "0.3" });
     expect("LLM_MODE" in env && env.LLM_MODE === "").toBe(false);
     expect(readEnv(join(dir, "missing"))).toBeDefined();
+  });
+});
+
+describe("voiceWorkers", () => {
+  it("is 3 unless VIDEO_VOICE_WORKERS asks for fewer, and always 1 to 3", () => {
+    expect(voiceWorkers({})).toBe(3);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "" })).toBe(3);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "abc" })).toBe(3);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "0" })).toBe(3);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "1" })).toBe(1);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "2" })).toBe(2);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "1.6" })).toBe(2);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "3" })).toBe(3);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "8" })).toBe(3);
+    expect(voiceWorkers({ VIDEO_VOICE_WORKERS: "-4" })).toBe(1);
   });
 });
 

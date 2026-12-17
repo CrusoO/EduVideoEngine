@@ -173,7 +173,7 @@ export function contrastFailures(placed: PlacedStory, o: GateOptions, palette: R
 
 /**
  * The structural form of the soft `noun_undrawn` note (ADR 0101, 0102): the first sentence of a scene that names a thing with a drawn prop (`PROP_NAMES`) must have that thing on screen
- * at its time (within CUE_TOLERANCE_MS): a prop of that name, or a shape whose label or text uses the word, with opacity above 0.5, that has appeared by then and has not yet gone.
+ * at its time (within CUE_TOLERANCE_MS): a prop of that name, a 3D object whose id names it (ADR 0122: a heart, a plant-cell), or a shape whose label or text uses the word, with opacity above 0.5, that has appeared by then and has not yet gone.
  */
 export function nounAtCueFailures(placed: PlacedStory): GateFailure[] {
   const out: GateFailure[] = [];
@@ -183,7 +183,7 @@ export function nounAtCueFailures(placed: PlacedStory): GateFailure[] {
       if (first < 0) continue;
       const t = sc.sentences[first]!.startMs;
       const shown = (sc.visuals as PlacedVisual[]).some((v) => {
-        const names = (v.kind === "prop" && v.name === name) || PROP_WORDS[name].test(v.label ?? "") || (v.kind === "text" && PROP_WORDS[name].test(v.text));
+        const names = (v.kind === "prop" && v.name === name) || (v.kind === "object3d" && v.object.split("-").includes(name)) || PROP_WORDS[name].test(v.label ?? "") || (v.kind === "text" && PROP_WORDS[name].test(v.text));
         const w = win(v, sc);
         return names && v.opacity > 0.5 && w.from <= t + CUE_TOLERANCE_MS && w.to >= t - CUE_TOLERANCE_MS;
       });

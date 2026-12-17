@@ -46,7 +46,7 @@ export const gridOverlap = (a: GridCells, b: GridCells): boolean => a.c0 <= b.c1
 
 const CENTRED = new Set(["circle", "prop", "sun", "element", "fuzzy", "particles", "angle", "path"]);
 const ROUND = new Set(["circle", "sun", "element", "fuzzy", "particles"]);
-const BOXED = new Set(["plot", "axes"]);
+const BOXED = new Set(["plot", "axes", "object3d"]);
 
 const r3 = (n: number): number => Math.round(n * 1000) / 1000;
 

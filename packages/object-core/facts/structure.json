@@ -1,0 +1,1158 @@
+{
+  "_about": "What the real structure looks like, as checkable facts about an object's parts. A test measures the built 3D mesh against every rule, and an object with no entry here cannot ship. Facts are general science, written in our own words; 'reviewed' stays false until a subject reviewer signs the entry. Axes: x grows to the viewer's right (so the patient's right side is at smaller x), y is up.",
+  "heart": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "left_of",
+        "a": "right-atrium",
+        "b": "left-atrium",
+        "fact": "The right atrium sits on the patient's right, the left atrium on the left."
+      },
+      {
+        "rel": "left_of",
+        "a": "right-ventricle",
+        "b": "left-ventricle",
+        "fact": "The right ventricle is on the patient's right, the left ventricle on the left."
+      },
+      {
+        "rel": "in_front_of",
+        "a": "right-ventricle",
+        "b": "left-ventricle",
+        "fact": "The right ventricle forms most of the front of the heart; the left ventricle lies behind it and to the left."
+      },
+      {
+        "rel": "above",
+        "a": "right-atrium",
+        "b": "right-ventricle",
+        "fact": "Each atrium sits above its ventricle."
+      },
+      {
+        "rel": "above",
+        "a": "left-atrium",
+        "b": "left-ventricle",
+        "fact": "Each atrium sits above its ventricle."
+      },
+      {
+        "rel": "above",
+        "a": "aorta",
+        "b": "left-ventricle",
+        "fact": "The aorta leaves the top of the left ventricle and arches over."
+      },
+      {
+        "rel": "above",
+        "a": "pulmonary-artery",
+        "b": "right-ventricle",
+        "fact": "The pulmonary artery leaves the top of the right ventricle."
+      },
+      {
+        "rel": "left_of",
+        "a": "vena-cava",
+        "b": "left-atrium",
+        "fact": "The vena cava joins the right side of the heart, away from the left atrium."
+      },
+      {
+        "rel": "overlaps",
+        "a": "right-ventricle",
+        "b": "left-ventricle",
+        "fact": "The two ventricles share a wall (the septum)."
+      },
+      {
+        "rel": "overlaps",
+        "a": "right-atrium",
+        "b": "right-ventricle",
+        "fact": "The atrium opens into the ventricle on the same side."
+      },
+      {
+        "rel": "overlaps",
+        "a": "left-atrium",
+        "b": "left-ventricle",
+        "fact": "The atrium opens into the ventricle on the same side."
+      }
+    ]
+  },
+  "lungs": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "left_of",
+        "a": "right-lung",
+        "b": "left-lung",
+        "fact": "The right lung is on the patient's right (viewer's left)."
+      },
+      {
+        "rel": "larger",
+        "a": "right-lung",
+        "b": "left-lung",
+        "fact": "The right lung is a little larger; the left leaves room for the heart."
+      },
+      {
+        "rel": "above",
+        "a": "trachea",
+        "b": "diaphragm",
+        "fact": "The windpipe is at the top, the diaphragm below the lungs."
+      },
+      {
+        "rel": "above",
+        "a": "right-lung",
+        "b": "diaphragm",
+        "fact": "The diaphragm lies under the lungs."
+      },
+      {
+        "rel": "above",
+        "a": "left-lung",
+        "b": "diaphragm",
+        "fact": "The diaphragm lies under the lungs."
+      },
+      {
+        "rel": "centred",
+        "a": "trachea",
+        "fact": "The windpipe runs down the middle, between the two lungs."
+      },
+      {
+        "rel": "overlaps",
+        "a": "trachea",
+        "b": "right-lung",
+        "fact": "The airways branch into the right lung."
+      },
+      {
+        "rel": "overlaps",
+        "a": "trachea",
+        "b": "left-lung",
+        "fact": "The airways branch into the left lung."
+      }
+    ]
+  },
+  "plant-cell": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "inside",
+        "a": "cell-membrane",
+        "b": "cell-wall",
+        "fact": "The membrane lies just inside the cell wall."
+      },
+      {
+        "rel": "inside",
+        "a": "vacuole",
+        "b": "cell-membrane",
+        "fact": "Everything else is inside the membrane."
+      },
+      {
+        "rel": "inside",
+        "a": "nucleus",
+        "b": "cell-membrane",
+        "fact": "Everything else is inside the membrane."
+      },
+      {
+        "rel": "inside",
+        "a": "chloroplast",
+        "b": "cell-membrane",
+        "fact": "Everything else is inside the membrane."
+      },
+      {
+        "rel": "inside",
+        "a": "mitochondrion",
+        "b": "cell-membrane",
+        "fact": "Everything else is inside the membrane."
+      },
+      {
+        "rel": "largest_inside",
+        "a": "vacuole",
+        "within": [
+          "vacuole",
+          "nucleus",
+          "chloroplast",
+          "mitochondrion"
+        ],
+        "fact": "The central vacuole is the biggest organelle in a plant cell."
+      },
+      {
+        "rel": "count_at_least",
+        "a": "chloroplast",
+        "n": 2,
+        "fact": "A plant cell has many chloroplasts."
+      },
+      {
+        "rel": "count_at_least",
+        "a": "mitochondrion",
+        "n": 2,
+        "fact": "A cell has many mitochondria."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "nucleus",
+        "n": 1,
+        "fact": "A plant cell normally has one nucleus."
+      },
+      {
+        "rel": "boxy",
+        "a": "cell-wall",
+        "fact": "The cell wall gives a plant cell a fixed, boxy shape."
+      }
+    ]
+  },
+  "animal-cell": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "inside",
+        "a": "nucleus",
+        "b": "cell-membrane",
+        "fact": "Everything is inside the membrane."
+      },
+      {
+        "rel": "inside",
+        "a": "mitochondrion",
+        "b": "cell-membrane",
+        "fact": "Everything is inside the membrane."
+      },
+      {
+        "rel": "inside",
+        "a": "endoplasmic-reticulum",
+        "b": "cell-membrane",
+        "fact": "Everything is inside the membrane."
+      },
+      {
+        "rel": "inside",
+        "a": "golgi-body",
+        "b": "cell-membrane",
+        "fact": "Everything is inside the membrane."
+      },
+      {
+        "rel": "inside",
+        "a": "lysosome",
+        "b": "cell-membrane",
+        "fact": "Everything is inside the membrane."
+      },
+      {
+        "rel": "overlaps",
+        "a": "endoplasmic-reticulum",
+        "b": "nucleus",
+        "fact": "The endoplasmic reticulum wraps around the nucleus."
+      },
+      {
+        "rel": "apart",
+        "a": "golgi-body",
+        "b": "nucleus",
+        "fact": "The Golgi body is a separate stack away from the nucleus."
+      },
+      {
+        "rel": "largest_inside",
+        "a": "nucleus",
+        "within": [
+          "nucleus",
+          "mitochondrion",
+          "golgi-body",
+          "lysosome"
+        ],
+        "fact": "The nucleus is the biggest organelle in an animal cell."
+      },
+      {
+        "rel": "count_at_least",
+        "a": "mitochondrion",
+        "n": 2,
+        "fact": "A cell has many mitochondria."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "nucleus",
+        "n": 1,
+        "fact": "An animal cell normally has one nucleus."
+      },
+      {
+        "rel": "absent",
+        "a": "cell-wall",
+        "fact": "Animal cells have no cell wall."
+      },
+      {
+        "rel": "absent",
+        "a": "chloroplast",
+        "fact": "Animal cells have no chloroplasts."
+      },
+      {
+        "rel": "absent",
+        "a": "vacuole",
+        "fact": "Animal cells have no large central vacuole."
+      }
+    ]
+  },
+  "water-molecule": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "count_exactly",
+        "a": "oxygen",
+        "n": 1,
+        "fact": "A water molecule has one oxygen atom."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "hydrogen",
+        "n": 2,
+        "fact": "A water molecule has two hydrogen atoms."
+      },
+      {
+        "rel": "angle_at",
+        "a": "hydrogen",
+        "center": "oxygen",
+        "deg": [
+          103,
+          106
+        ],
+        "fact": "The two bonds meet at about 104.5 degrees, so the molecule is bent, not straight."
+      },
+      {
+        "rel": "largest_inside",
+        "a": "oxygen",
+        "within": [
+          "oxygen",
+          "hydrogen"
+        ],
+        "fact": "The oxygen atom is larger than a hydrogen atom."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "bonds",
+        "n": 2,
+        "fact": "There are two single bonds, each drawn as one stick."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "oxygen",
+        "fact": "The bonds join the oxygen to each hydrogen."
+      },
+      {
+        "rel": "absent",
+        "a": "carbon",
+        "fact": "Water has no carbon."
+      }
+    ]
+  },
+  "carbon-dioxide": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "count_exactly",
+        "a": "carbon",
+        "n": 1,
+        "fact": "A carbon dioxide molecule has one carbon atom."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "oxygen",
+        "n": 2,
+        "fact": "A carbon dioxide molecule has two oxygen atoms."
+      },
+      {
+        "rel": "angle_at",
+        "a": "oxygen",
+        "center": "carbon",
+        "deg": [
+          178,
+          180.0001
+        ],
+        "fact": "The two oxygen atoms are on opposite sides of the carbon, in a straight line (180 degrees)."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "bonds",
+        "n": 4,
+        "fact": "There are two double bonds, each drawn as two sticks side by side."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "carbon",
+        "fact": "The bonds join the carbon to each oxygen."
+      },
+      {
+        "rel": "absent",
+        "a": "hydrogen",
+        "fact": "Carbon dioxide has no hydrogen."
+      }
+    ]
+  },
+  "methane": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "count_exactly",
+        "a": "carbon",
+        "n": 1,
+        "fact": "A methane molecule has one carbon atom."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "hydrogen",
+        "n": 4,
+        "fact": "A methane molecule has four hydrogen atoms."
+      },
+      {
+        "rel": "angle_at",
+        "a": "hydrogen",
+        "center": "carbon",
+        "deg": [
+          108.5,
+          110.5
+        ],
+        "fact": "The four hydrogen atoms point to the corners of a tetrahedron, about 109.5 degrees apart."
+      },
+      {
+        "rel": "largest_inside",
+        "a": "carbon",
+        "within": [
+          "carbon",
+          "hydrogen"
+        ],
+        "fact": "The carbon atom is larger than a hydrogen atom."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "bonds",
+        "n": 4,
+        "fact": "There are four single bonds, each drawn as one stick."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "carbon",
+        "fact": "The bonds join the carbon to each hydrogen."
+      },
+      {
+        "rel": "absent",
+        "a": "oxygen",
+        "fact": "Methane has no oxygen."
+      }
+    ]
+  },
+  "ammonia": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "count_exactly",
+        "a": "nitrogen",
+        "n": 1,
+        "fact": "An ammonia molecule has one nitrogen atom."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "hydrogen",
+        "n": 3,
+        "fact": "An ammonia molecule has three hydrogen atoms."
+      },
+      {
+        "rel": "angle_at",
+        "a": "hydrogen",
+        "center": "nitrogen",
+        "deg": [
+          105.5,
+          108
+        ],
+        "fact": "The three bonds make a shallow pyramid, about 107 degrees apart."
+      },
+      {
+        "rel": "largest_inside",
+        "a": "nitrogen",
+        "within": [
+          "nitrogen",
+          "hydrogen"
+        ],
+        "fact": "The nitrogen atom is larger than a hydrogen atom."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "bonds",
+        "n": 3,
+        "fact": "There are three single bonds, each drawn as one stick."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "nitrogen",
+        "fact": "The bonds join the nitrogen to each hydrogen."
+      },
+      {
+        "rel": "absent",
+        "a": "carbon",
+        "fact": "Ammonia has no carbon."
+      }
+    ]
+  },
+  "oxygen-molecule": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "count_exactly",
+        "a": "oxygen",
+        "n": 2,
+        "fact": "An oxygen gas molecule has two oxygen atoms."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "bonds",
+        "n": 2,
+        "fact": "The two atoms are joined by a double bond, drawn as two sticks side by side."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "oxygen",
+        "fact": "The bond joins the two atoms."
+      },
+      {
+        "rel": "centred",
+        "a": "bonds",
+        "fact": "The bond sits between the two atoms."
+      },
+      {
+        "rel": "absent",
+        "a": "hydrogen",
+        "fact": "Oxygen gas has no hydrogen."
+      },
+      {
+        "rel": "absent",
+        "a": "carbon",
+        "fact": "Oxygen gas has no carbon."
+      }
+    ]
+  },
+  "hydrogen-molecule": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "count_exactly",
+        "a": "hydrogen",
+        "n": 2,
+        "fact": "A hydrogen gas molecule has two hydrogen atoms."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "bonds",
+        "n": 1,
+        "fact": "The two atoms share one pair of electrons: a single bond, drawn as one stick."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "hydrogen",
+        "fact": "The bond joins the two atoms."
+      },
+      {
+        "rel": "centred",
+        "a": "bonds",
+        "fact": "The bond sits between the two atoms."
+      },
+      {
+        "rel": "absent",
+        "a": "oxygen",
+        "fact": "Hydrogen gas has no oxygen."
+      },
+      {
+        "rel": "absent",
+        "a": "carbon",
+        "fact": "Hydrogen gas has no carbon."
+      }
+    ]
+  },
+  "glucose": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "count_exactly",
+        "a": "carbon",
+        "n": 6,
+        "fact": "A glucose molecule has six carbon atoms."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "oxygen",
+        "n": 6,
+        "fact": "A glucose molecule has six oxygen atoms: five in hydroxyl groups and one in the ring."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "hydrogen",
+        "n": 12,
+        "fact": "A glucose molecule has twelve hydrogen atoms."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "bonds",
+        "n": 24,
+        "fact": "All 24 bonds are single bonds, each drawn as one stick."
+      },
+      {
+        "rel": "largest_inside",
+        "a": "carbon",
+        "within": [
+          "carbon",
+          "oxygen",
+          "hydrogen"
+        ],
+        "fact": "A carbon atom is drawn larger than an oxygen atom, and an oxygen atom larger than a hydrogen atom."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "carbon",
+        "fact": "The bonds join the carbons to each other and to the oxygens and hydrogens."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "oxygen",
+        "fact": "Every oxygen is joined by a bond."
+      },
+      {
+        "rel": "absent",
+        "a": "nitrogen",
+        "fact": "Glucose has no nitrogen."
+      }
+    ]
+  },
+  "cube": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "pieces_exactly",
+        "a": "faces",
+        "n": 6,
+        "fact": "It has 6 faces."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "edges",
+        "n": 12,
+        "fact": "It has 12 edges."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "vertices",
+        "n": 8,
+        "fact": "It has 8 corners (vertices)."
+      },
+      {
+        "rel": "euler",
+        "a": "vertices",
+        "b": "edges",
+        "center": "faces",
+        "n": 2,
+        "fact": "Corners minus edges plus faces is 2 (Euler's rule) for every solid with flat faces and no holes."
+      },
+      {
+        "rel": "distinct_lengths",
+        "a": "edges",
+        "n": 1,
+        "fact": "Its edges come in 1 different length."
+      },
+      {
+        "rel": "volume",
+        "a": "faces",
+        "within": [
+          "faces"
+        ],
+        "value": 8,
+        "tol": 0.005,
+        "fact": "Its volume is side x side x side = 2 x 2 x 2 = 8 cubic units."
+      }
+    ]
+  },
+  "cuboid": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "pieces_exactly",
+        "a": "faces",
+        "n": 6,
+        "fact": "It has 6 faces."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "edges",
+        "n": 12,
+        "fact": "It has 12 edges."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "vertices",
+        "n": 8,
+        "fact": "It has 8 corners (vertices)."
+      },
+      {
+        "rel": "euler",
+        "a": "vertices",
+        "b": "edges",
+        "center": "faces",
+        "n": 2,
+        "fact": "Corners minus edges plus faces is 2 (Euler's rule) for every solid with flat faces and no holes."
+      },
+      {
+        "rel": "distinct_lengths",
+        "a": "edges",
+        "n": 3,
+        "fact": "Its edges come in 3 different lengths."
+      },
+      {
+        "rel": "volume",
+        "a": "faces",
+        "within": [
+          "faces"
+        ],
+        "value": 9,
+        "tol": 0.005,
+        "fact": "Its volume is length x width x height = 3 x 1.5 x 2 = 9 cubic units."
+      }
+    ]
+  },
+  "triangular-prism": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "pieces_exactly",
+        "a": "faces",
+        "n": 5,
+        "fact": "It has 5 faces."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "edges",
+        "n": 9,
+        "fact": "It has 9 edges."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "vertices",
+        "n": 6,
+        "fact": "It has 6 corners (vertices)."
+      },
+      {
+        "rel": "euler",
+        "a": "vertices",
+        "b": "edges",
+        "center": "faces",
+        "n": 2,
+        "fact": "Corners minus edges plus faces is 2 (Euler's rule) for every solid with flat faces and no holes."
+      },
+      {
+        "rel": "distinct_lengths",
+        "a": "edges",
+        "n": 2,
+        "fact": "Its edges come in 2 different lengths."
+      },
+      {
+        "rel": "volume",
+        "a": "faces",
+        "within": [
+          "faces"
+        ],
+        "value": 5.1962,
+        "tol": 0.005,
+        "fact": "Its volume is area of the triangle x length = 1.732 x 3 = 5.196 cubic units."
+      }
+    ]
+  },
+  "square-pyramid": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "pieces_exactly",
+        "a": "faces",
+        "n": 5,
+        "fact": "It has 5 faces."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "edges",
+        "n": 8,
+        "fact": "It has 8 edges."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "vertices",
+        "n": 5,
+        "fact": "It has 5 corners (vertices)."
+      },
+      {
+        "rel": "euler",
+        "a": "vertices",
+        "b": "edges",
+        "center": "faces",
+        "n": 2,
+        "fact": "Corners minus edges plus faces is 2 (Euler's rule) for every solid with flat faces and no holes."
+      },
+      {
+        "rel": "distinct_lengths",
+        "a": "edges",
+        "n": 2,
+        "fact": "Its edges come in 2 different lengths."
+      },
+      {
+        "rel": "volume",
+        "a": "faces",
+        "within": [
+          "faces"
+        ],
+        "value": 4,
+        "tol": 0.005,
+        "fact": "Its volume is one third x base area x height = 1/3 x 4 x 3 = 4 cubic units."
+      }
+    ]
+  },
+  "cylinder": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "pieces_exactly",
+        "a": "bases",
+        "n": 2,
+        "fact": "It has two flat circular ends."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "curved-surface",
+        "n": 1,
+        "fact": "It has one curved surface."
+      },
+      {
+        "rel": "length",
+        "a": "radius",
+        "value": 1,
+        "tol": 0.005,
+        "fact": "The radius is 1 unit."
+      },
+      {
+        "rel": "length",
+        "a": "height",
+        "value": 3,
+        "tol": 0.005,
+        "fact": "The height is 3 units."
+      },
+      {
+        "rel": "volume",
+        "a": "bases",
+        "within": [
+          "bases",
+          "curved-surface"
+        ],
+        "value": 9.4248,
+        "tol": 0.01,
+        "fact": "Its volume is pi x radius squared x height = 3.1416 x 1 x 3 = 9.425 cubic units."
+      },
+      {
+        "rel": "overlaps",
+        "a": "height",
+        "b": "bases",
+        "fact": "The height runs between the two ends."
+      }
+    ]
+  },
+  "cone": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "pieces_exactly",
+        "a": "base",
+        "n": 1,
+        "fact": "It has one flat circular base."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "curved-surface",
+        "n": 1,
+        "fact": "It has one curved surface."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "apex",
+        "n": 1,
+        "fact": "It has one point at the top (the apex)."
+      },
+      {
+        "rel": "length",
+        "a": "radius",
+        "value": 1,
+        "tol": 0.005,
+        "fact": "The radius of the base is 1 unit."
+      },
+      {
+        "rel": "length",
+        "a": "height",
+        "value": 3,
+        "tol": 0.005,
+        "fact": "The height is 3 units."
+      },
+      {
+        "rel": "volume",
+        "a": "base",
+        "within": [
+          "base",
+          "curved-surface"
+        ],
+        "value": 3.1416,
+        "tol": 0.01,
+        "fact": "Its volume is one third x pi x radius squared x height = 3.1416 cubic units."
+      },
+      {
+        "rel": "above",
+        "a": "apex",
+        "b": "base",
+        "fact": "The apex is above the base."
+      }
+    ]
+  },
+  "sphere": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "pieces_exactly",
+        "a": "surface",
+        "n": 1,
+        "fact": "It has one curved surface and no edges or corners."
+      },
+      {
+        "rel": "length",
+        "a": "radius",
+        "value": 1.5,
+        "tol": 0.005,
+        "fact": "The radius is 1.5 units."
+      },
+      {
+        "rel": "volume",
+        "a": "surface",
+        "within": [
+          "surface"
+        ],
+        "value": 14.1372,
+        "tol": 0.01,
+        "fact": "Its volume is four thirds x pi x radius cubed = 14.137 cubic units."
+      },
+      {
+        "rel": "inside",
+        "a": "centre",
+        "b": "surface",
+        "fact": "The centre is inside the surface."
+      },
+      {
+        "rel": "overlaps",
+        "a": "radius",
+        "b": "centre",
+        "fact": "The radius runs from the centre out to the surface."
+      }
+    ]
+  },
+  "eye": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "in_front_of",
+        "a": "cornea",
+        "b": "iris",
+        "fact": "The cornea is the clear window at the very front of the eye, in front of the iris."
+      },
+      {
+        "rel": "in_front_of",
+        "a": "iris",
+        "b": "lens",
+        "fact": "The iris, with the pupil in it, is in front of the lens."
+      },
+      {
+        "rel": "in_front_of",
+        "a": "lens",
+        "b": "retina",
+        "fact": "The lens is behind the pupil and in front of the retina."
+      },
+      {
+        "rel": "in_front_of",
+        "a": "retina",
+        "b": "optic-nerve",
+        "fact": "The optic nerve leaves from the back of the eye, behind the retina."
+      },
+      {
+        "rel": "same_axis",
+        "a": "pupil",
+        "b": "lens",
+        "fact": "The pupil and the lens are on one line from the front of the eye to the back."
+      },
+      {
+        "rel": "same_axis",
+        "a": "cornea",
+        "b": "pupil",
+        "fact": "The cornea is centred in front of the pupil."
+      },
+      {
+        "rel": "inside",
+        "a": "lens",
+        "b": "sclera",
+        "fact": "The lens is inside the eyeball."
+      },
+      {
+        "rel": "inside",
+        "a": "retina",
+        "b": "sclera",
+        "fact": "The retina lines the inside of the eyeball."
+      },
+      {
+        "rel": "inside",
+        "a": "iris",
+        "b": "sclera",
+        "fact": "The iris is inside the eyeball."
+      },
+      {
+        "rel": "inside",
+        "a": "ciliary-muscle",
+        "b": "sclera",
+        "fact": "The ciliary muscle is inside the eyeball, in a ring round the lens."
+      },
+      {
+        "rel": "wider_than",
+        "a": "iris",
+        "b": "pupil",
+        "fact": "The iris is wider than the pupil, which is the opening in its middle."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "lens",
+        "n": 1,
+        "fact": "An eye has one lens."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "retina",
+        "n": 1,
+        "fact": "An eye has one retina."
+      }
+    ]
+  },
+  "neuron": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "left_of",
+        "a": "dendrites",
+        "b": "cell-body",
+        "fact": "The dendrites are on the receiving side, before the cell body."
+      },
+      {
+        "rel": "left_of",
+        "a": "cell-body",
+        "b": "axon",
+        "fact": "The axon leaves the cell body and runs away from it."
+      },
+      {
+        "rel": "left_of",
+        "a": "axon",
+        "b": "axon-terminals",
+        "fact": "The axon terminals are at the far end of the axon."
+      },
+      {
+        "rel": "inside",
+        "a": "nucleus",
+        "b": "cell-body",
+        "fact": "The nucleus is inside the cell body."
+      },
+      {
+        "rel": "wider_than",
+        "a": "axon",
+        "b": "cell-body",
+        "fact": "The axon is much longer than the cell body is wide."
+      },
+      {
+        "rel": "overlaps",
+        "a": "myelin-sheath",
+        "b": "axon",
+        "fact": "The myelin sheath wraps the axon."
+      },
+      {
+        "rel": "count_at_least",
+        "a": "myelin-sheath",
+        "n": 4,
+        "fact": "The myelin sheath is in separate segments with small gaps between them (the nodes of Ranvier)."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "dendrites",
+        "n": 15,
+        "fact": "Five dendrites leave the cell body, each branching in two (fifteen pieces)."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "axon-terminals",
+        "n": 8,
+        "fact": "The axon ends in four branches, each finishing in a small bulb (eight pieces)."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "cell-body",
+        "n": 1,
+        "fact": "A neuron has one cell body."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "nucleus",
+        "n": 1,
+        "fact": "A neuron has one nucleus."
+      }
+    ]
+  },
+  "kidney": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "inside",
+        "a": "medulla",
+        "b": "cortex",
+        "fact": "The medulla lies inside the cortex."
+      },
+      {
+        "rel": "inside",
+        "a": "renal-pelvis",
+        "b": "cortex",
+        "fact": "The renal pelvis sits in the middle of the kidney, where the pyramids point."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "medulla",
+        "n": 8,
+        "fact": "The medulla is made of several cone-shaped pyramids (people have 8 to 18); eight are drawn."
+      },
+      {
+        "rel": "above",
+        "a": "renal-pelvis",
+        "b": "ureter",
+        "fact": "The ureter runs down from the renal pelvis."
+      },
+      {
+        "rel": "overlaps",
+        "a": "renal-pelvis",
+        "b": "ureter",
+        "fact": "The renal pelvis narrows into the ureter."
+      },
+      {
+        "rel": "left_of",
+        "a": "renal-artery",
+        "b": "cortex",
+        "fact": "The renal artery enters at the notch on the inner edge of the kidney."
+      },
+      {
+        "rel": "left_of",
+        "a": "renal-vein",
+        "b": "cortex",
+        "fact": "The renal vein leaves at the same notch."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "renal-pelvis",
+        "n": 1,
+        "fact": "A kidney has one renal pelvis."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "ureter",
+        "n": 1,
+        "fact": "A kidney has one ureter."
+      }
+    ]
+  }
+}
