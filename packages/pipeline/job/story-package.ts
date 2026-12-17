@@ -69,14 +69,21 @@ export function slimKatexCss(css: string): { css: string; fonts: string[] } {
 /** The player's controls, as the markup that goes into the page: a bar under the frame, with the credit line for the voice. */
 export function playerMarkup(credit: string): string {
   const esc = credit.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-  return `<div id="sp-bar" role="group" aria-label="Story controls"><button id="sp-play" type="button" aria-label="Play">Play</button><input id="sp-seek" type="range" min="0" max="1" value="0" step="1" aria-label="Position in the story"><span id="sp-time" aria-live="off">0:00</span><span id="sp-credit">${esc}</span></div>`;
+  return `<div id="sp-caption" aria-hidden="true"><p id="sp-cap-text"></p><p id="sp-cap-credit">${esc}</p></div><pre id="sp-measure" aria-hidden="true"></pre><div id="sp-bar" role="group" aria-label="Story controls"><button id="sp-play" type="button" aria-label="Play">Play</button><input id="sp-seek" type="range" min="0" max="1" value="0" step="1" aria-label="Position in the story"><span id="sp-time" aria-live="off">0:00</span><button id="sp-still" type="button" aria-pressed="false" aria-label="Still pictures" title="Still pictures: the picture changes only between sentences">Still</button><span id="sp-credit">${esc}</span></div>`;
 }
 
 const PLAYER_CSS = `html,body{width:100%!important;height:100%!important;overflow:hidden!important;background:#10131a!important}
 #frame{position:absolute!important;left:0;top:0;transform-origin:0 0}
 #sp-bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#10131a;color:#f1f4f9;font:14px system-ui,sans-serif;z-index:100000}
 #sp-play{min-width:72px;min-height:44px;border:0;border-radius:8px;background:#4cc0ff;color:#10131a;font:600 15px system-ui,sans-serif;cursor:pointer}
-#sp-play:focus-visible,#sp-seek:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
+#sp-play:focus-visible,#sp-seek:focus-visible,#sp-still:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
+#sp-still{min-width:56px;min-height:44px;border:1px solid #4cc0ff;border-radius:8px;background:transparent;color:#f1f4f9;font:600 14px system-ui,sans-serif;cursor:pointer}
+#sp-still[aria-pressed="true"]{background:#4cc0ff;color:#10131a}
+#sp-caption{display:none;position:fixed;left:0;right:0;top:0;bottom:56px;overflow:auto;padding:20px 18px;background:#10131a;color:#f1f4f9;font:600 22px/1.45 system-ui,sans-serif;z-index:99999}
+#sp-cap-text{margin:0}
+#sp-cap-credit{margin:16px 0 0;font:12px system-ui,sans-serif;color:#8d97a8}
+@media (max-width:560px){#sp-bar{gap:8px;padding:0 8px}#sp-credit{display:none}#sp-time{min-width:0}#sp-play{min-width:64px}}
+#sp-measure{display:none;position:fixed;left:8px;top:8px;margin:0;padding:8px 10px;max-width:calc(100% - 16px);white-space:pre-wrap;background:rgba(0,0,0,.78);color:#9cf59c;font:12px/1.4 ui-monospace,monospace;z-index:100001;pointer-events:none}
 #sp-seek{flex:1;min-height:44px}
 #sp-time{min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
 #sp-credit{max-width:30%;font-size:12px;color:#8d97a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;

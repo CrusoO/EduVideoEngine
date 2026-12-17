@@ -223,7 +223,9 @@ describe("exact words and edges of the package code", () => {
     expect(r.css).toBe('@font-face{src:url("fonts/A.woff2") format("woff2")}@font-face{src:url(\'fonts/B.woff2\') format(\'woff2\')}@font-face{src:url(other/C.woff2) format("woff2")}');
   });
   it("names the credit in the bar and keeps the other controls", () => {
-    expect(playerMarkup("a")).toBe('<div id="sp-bar" role="group" aria-label="Story controls"><button id="sp-play" type="button" aria-label="Play">Play</button><input id="sp-seek" type="range" min="0" max="1" value="0" step="1" aria-label="Position in the story"><span id="sp-time" aria-live="off">0:00</span><span id="sp-credit">a</span></div>');
+    expect(playerMarkup("a")).toBe(
+      '<div id="sp-caption" aria-hidden="true"><p id="sp-cap-text"></p><p id="sp-cap-credit">a</p></div><pre id="sp-measure" aria-hidden="true"></pre><div id="sp-bar" role="group" aria-label="Story controls"><button id="sp-play" type="button" aria-label="Play">Play</button><input id="sp-seek" type="range" min="0" max="1" value="0" step="1" aria-label="Position in the story"><span id="sp-time" aria-live="off">0:00</span><button id="sp-still" type="button" aria-pressed="false" aria-label="Still pictures" title="Still pictures: the picture changes only between sentences">Still</button><span id="sp-credit">a</span></div>',
+    );
   });
   it("rewrites a file URL with spaces and keeps the name of the file", () => {
     const r = rewriteForPackage('<style>@font-face{src:url("file:///C:/my%20dir/fonts/inter-latin-400.woff2")}</style>');

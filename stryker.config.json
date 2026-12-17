@@ -42,6 +42,7 @@
     "packages/pipeline/scene/compose.ts",
     "packages/pipeline/job/story-closed-world.ts",
     "packages/pipeline/job/story-package.ts",
+    "packages/pipeline/job/story-serve.ts",
     "packages/pipeline/program/program.ts",
     "packages/pipeline/rights/assets.ts"
   ],
