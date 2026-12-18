@@ -1,4 +1,4 @@
-import { pointsOf, r2, shapeBy, type Box, type Readout } from "../physics/kit";
+import { pointsOf, r2, shapeBy, type Readout } from "../physics/kit";
 import type { DrawResult } from "../registry";
 import {
   SKEW, coneNetAngle, coneSlice, cuboidNetArea, deg, directionCosines, dist, dist3, norm3, project3, rad, sphereSlice, slant, solidFacts, type P3, type Pt,

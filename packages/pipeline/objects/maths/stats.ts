@@ -1,7 +1,7 @@
 import { checkCurve, drawGraph, exact, niceCeil, niceWindow, numbersIn, polyD, r1, r2, readGraph, shapeBy, textBy, type Series } from "../physics/kit";
 import { clipLine, type Pt } from "./compute";
 import {
-  binomCdf, binomPmf, cumulative, groupedMean, groupedMedian, groupedMode, median, mean, modalClass, modes, normBetween, normPdf, ogivePoints, polygonPoints, populationSd, quartiles, readAcross, regression,
+  binomCdf, binomPmf, cumulative, groupedMean, groupedMedian, groupedMode, median, mean, modalClass, modes, normBetween, normPdf, ogivePoints, polygonPoints, quartiles, readAcross, regression,
   simulateBinom, strengthWord, total, zScore, classLow, type Classes,
 } from "./bcompute";
 import { barRect, countLike, num, readRect, same, word } from "./bkit";

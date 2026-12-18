@@ -1,4 +1,4 @@
-import { chemDrawer, near, readSegs } from "./ckit";
+import { chemDrawer, near } from "./ckit";
 import { ELECTROLYTES, GASES, METALS, collectionProblem, electrolysis, galvanic, AIR_MOLAR_MASS, type Collection, type GasName } from "./compute";
 import { methodFor } from "./params";
 import { pointsOf, shapeBy, textBy, r1, type Readout, type Sketch } from "../physics/kit";

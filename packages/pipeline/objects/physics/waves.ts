@@ -2,7 +2,7 @@ import type { DrawResult } from "../registry";
 import { TICKS_PER_WAVELENGTH, echo, longitudinalPositions, soundWavelength, standingLength, superposedAmplitude, waveSpeed } from "./compute";
 import { physicsDrawer } from "./define";
 import { LEAST_COUNT_MM } from "./params";
-import { arrowBy, checkCurve, drawGraph, drawScaleBar, niceWindow, numbersIn, r1, readGraph, readScale, shapeBy, parseReadouts, type Readout, type Sketch } from "./kit";
+import { arrowBy, checkCurve, drawGraph, drawScaleBar, niceWindow, numbersIn, r1, readGraph, readScale, shapeBy, parseReadouts, type Sketch } from "./kit";
 
 /**
  * Waves, sound and the measuring instruments (ADR 0108). A transverse wave, a superposition and a standing wave are graphs of displacement against position, read back like any

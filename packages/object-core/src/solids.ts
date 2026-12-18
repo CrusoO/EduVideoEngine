@@ -42,7 +42,6 @@ export const SOLIDS: SolidDef[] = [
   { id: "sphere", kind: "sphere", r: 1.5, h: 0, view: [-25, 18] },
 ];
 
-export const solidById = (id: string): SolidDef | undefined => SOLIDS.find((s) => s.id === id);
 export const solidParts = (s: SolidDef): string[] =>
   s.kind === "poly" ? ["faces", "edges", "vertices"] : s.kind === "cylinder" ? ["bases", "curved-surface", "height", "radius"] : s.kind === "cone" ? ["base", "curved-surface", "apex", "height", "radius"] : ["surface", "centre", "radius"];
 

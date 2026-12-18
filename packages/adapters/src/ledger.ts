@@ -24,7 +24,6 @@ export type LedgerEntry = {
 
 /** The calendar day in Pacific time, as YYYY-MM-DD. */
 export const dayIn = (timeZone: string, ms: number): string => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
-export const pacificDay = (ms: number): string => dayIn("America/Los_Angeles", ms);
 
 export class Ledger {
   constructor(readonly path: string) {}

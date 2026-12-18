@@ -1,7 +1,7 @@
 import { pointsOf, r2, type Box, type Readout } from "../physics/kit";
 import type { DrawResult } from "../registry";
 import {
-  EPS, QUAD_KINDS, angleAt, arcLength, bptPoints, cyclicArcs, circleCircle, circlePoint, centroid, chordLength, circumcentre, circumradius, cross2, deg, depressionAngle, diagonalCount, dist, dot2, exteriorAngle,
+  EPS, QUAD_KINDS, angleAt, arcLength, bptPoints, cyclicArcs, circleCircle, centroid, chordLength, circumcentre, circumradius, cross2, deg, depressionAngle, diagonalCount, dist, dot2, exteriorAngle,
   fromASA, fromSAS, fromSSS, heron, incentre, inradius, interiorAngle, interiorSum, lineOfSight, midpoint, orthocentre, quadFacts, quadVertices, rad, regularArea, regularVertices, rightFromAngleLeg, rightFromHypLeg,
   rightFromLegs, sectorArea, segmentArea, shoelace, sub2, tangentAngle, tangentLength, towerHeight, triangleKind, type Pt, type Tri,
 } from "./compute";
@@ -635,7 +635,6 @@ export const anglesFigure = mathsFigure("m_angles", "angles_and_arcs", {
 });
 
 // ---- a sector and a segment ------------------------------------------------------------------------------------------------------------------------------------------------------------
-type SecP = MathsParams<"m_sector">;
 const SECTOR_RE = /^M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)A([\d.]+) ([\d.]+) 0 ([01]) 0 (-?[\d.]+) (-?[\d.]+)Z$/;
 const SEGMENT_RE = /^M(-?[\d.]+) (-?[\d.]+)A([\d.]+) ([\d.]+) 0 ([01]) 0 (-?[\d.]+) (-?[\d.]+)Z$/;
 export const sectorFigure = mathsFigure("m_sector", "sector_segment", {

@@ -111,32 +111,12 @@ export function capacitorPath(a: P, b: P): string {
   const p2 = add(m, mul(d, 0.6));
   return seg(a, p1) + seg(add(p1, mul(nrm, -2.2)), add(p1, mul(nrm, 2.2))) + seg(add(p2, mul(nrm, -2.2)), add(p2, mul(nrm, 2.2))) + seg(p2, b);
 }
-/** An inductor: a lead, four loops, a lead (drawn as half circles with the A command). */
-export function inductorPath(a: P, b: P): string {
-  const L = len(sub(b, a));
-  const d = unit(sub(b, a));
-  const body = Math.min(8, L * 0.6);
-  const s0 = (L - body) / 2;
-  const n = 4;
-  const r = body / n / 2;
-  let out = seg(a, add(a, mul(d, s0)));
-  for (let i = 0; i < n; i++) {
-    const e = add(a, mul(d, s0 + (i + 1) * 2 * r));
-    out += `A${r2(r)} ${r2(r)} 0 0 1 ${r2(e[0])} ${r2(e[1])}`;
-  }
-  return out + seg(add(a, mul(d, s0 + body)), b);
-}
 /** The two ends of a symbol's path (its first and last point), which are where the wires join. */
 export const ends = (d: unknown): [P, P] | null => {
   const p = pointsOf(d);
   return p.length >= 2 ? [p[0]!, p[p.length - 1]!] : null;
 };
 
-/** The number printed with a label such as "R1 = 10.0 ohm": the key as written and its value. */
-export function numberAfter(text: string): number | undefined {
-  const m = /= (-?\d+(?:\.\d+)?(?:e-?\d+)?)/.exec(text);
-  return m ? Number(m[1]) : undefined;
-}
 export { numbersIn, r1, r2 };
 
 /** Add a one-line label of `size` MIN_TEXT at a point; thin wrapper so wave-2 drawers read the same. */

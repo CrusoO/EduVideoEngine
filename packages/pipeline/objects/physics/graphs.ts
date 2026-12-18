@@ -4,7 +4,7 @@ import {
 } from "./compute";
 import { physicsDrawer } from "./define";
 import {
-  arrowBy, checkCurve, drawGraph, drawScaleBar, exact, fitScale, niceCeil, niceWindow, pointsOf, polyD, r1, r2, readGraph, readScale, shapeBy, textBy, vectorOf, type GraphModel, type Readout, type Series,
+  arrowBy, checkCurve, drawGraph, drawScaleBar, fitScale, niceCeil, niceWindow, pointsOf, polyD, r1, r2, readGraph, readScale, shapeBy, textBy, vectorOf, type GraphModel, type Readout, type Series,
 } from "./kit";
 
 /**

@@ -266,7 +266,6 @@ export const phOptimum = (pka1: number, pka2: number): number => (pka1 + pka2) /
 const R_GAS = 8.314462618;
 /** Rate against temperature: the Arrhenius rise exp(-Ea / R T) times the fraction of enzyme not yet denatured, 1 / (1 + exp((T - Tm) / w)). Temperatures in degrees C. */
 export const tempRate = (ea: number, tm: number, tc: number): number => Math.exp(-(ea * 1000) / (R_GAS * (tc + 273.15))) / (1 + Math.exp((tc - tm) / 2.5));
-export const TEMP_WIDTH = 2.5;
 /** The temperature of the highest rate, found by golden-section search over a window (the rate is single-peaked there). */
 export function tempOptimum(ea: number, tm: number, lo = 0, hi = 80): number {
   const g = (Math.sqrt(5) - 1) / 2;

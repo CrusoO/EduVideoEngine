@@ -38,7 +38,6 @@ export type ProviderName = (typeof PROVIDERS)[number];
  * every other pass (planner, arc planner, smoke, anything new) uses the Haiku default. Setting LLM_MODEL sends every pass to that one model instead.
  * Fixtures are keyed by model id, so a pass moved to another model needs a new recording.
  */
-export const CHEAP_MODEL = "claude-haiku-5-5";
 export const WRITER_MODEL = "claude-sonnet-5-5";
 export const STEP_MODELS: Readonly<Record<string, string>> = { scriptwriter: WRITER_MODEL };
 

@@ -30,16 +30,6 @@ function labelAt(sk: Sketch, id: string, o: Pt, tip: Pt, text: string): void {
   const gap = len < 6 ? 3.4 : 1.6; // a short arrow keeps its label clear of the body it starts from
   sk.text(id, tip.x + ux * gap, tip.y + uy * gap + (uy > 0.5 ? 0.6 : uy < -0.5 ? -0.6 : 0), text, { anchor: ux > 0.35 ? "start" : ux < -0.35 ? "end" : "middle" });
 }
-/** A short label at the middle of an arrow, set to one side of it (the side where the stage has more room: below a flat arrow, right of an upright one). */
-function labelBeside(sk: Sketch, id: string, o: Pt, tip: Pt, text: string): void {
-  const dx = tip.x - o.x;
-  const dy = tip.y - o.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len;
-  const ny = dx / len;
-  const side = ny >= 0 ? 1 : -1; // towards the bottom of the stage
-  sk.text(id, (o.x + tip.x) / 2 + nx * side * 2.6, (o.y + tip.y) / 2 + ny * side * 2.6, text, { anchor: nx * side > 0.35 ? "start" : nx * side < -0.35 ? "end" : "middle" });
-}
 /** The vector an arrow of the drawing shows, from the scale bar; undefined when the arrow or the bar is missing. */
 function drawnVector(r: DrawResult, id: string): Pt | undefined {
   const a = arrowBy(r, id);

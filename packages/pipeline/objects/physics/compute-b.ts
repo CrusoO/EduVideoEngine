@@ -18,7 +18,6 @@ export const RYDBERG_EV = 13.605693122994; // eV, the hydrogen ground-state ener
 export const RYDBERG_PER_M = 1.0973731568160e7; // 1/m
 export const H_OVER_E = H_PLANCK / E_CHARGE; // V s, so that a frequency in Hz times this is an energy in eV
 
-const clean = (x: number): number => (Math.abs(x) < 1e-12 ? 0 : x);
 
 // ---- reflection and refraction (rays) ---------------------------------------------------------------------------------------------------------------------------------------------
 /**
@@ -183,7 +182,6 @@ function kclResidual(parts: Array<Element & { current: number }>, nodes: number)
   }
   return worst;
 }
-export const seriesR = (list: number[]): number => list.reduce((s, r) => s + r, 0);
 export const parallelR = (list: number[]): number => 1 / list.reduce((s, r) => s + 1 / r, 0);
 
 export type CircuitMode = "ohm" | "series" | "parallel" | "mixed" | "two_loop";
@@ -492,4 +490,3 @@ export function lunarKind(moonDistance: number, offset: number): "total" | "part
   if (o < s.penumbra + R_MOON) return "penumbral";
   return "none";
 }
-export const clamp0 = clean;

@@ -1,6 +1,6 @@
 import { addDots, chemDrawer, dist, dotsAround, near, polar, readDots, readSegs, segD, sideOf, type Seg } from "./ckit";
-import { DOMAIN_SLOTS, dotsPerSide, elementBySym, ionic, lewis, loneSlots, shapeOf, valenceOf, type LewisOk } from "./compute";
-import { parseReadouts, pointsOf, r1, r2, shapeBy, textBy, textWidth, type Readout } from "../physics/kit";
+import { DOMAIN_SLOTS, dotsPerSide, ionic, lewis, loneSlots, shapeOf, valenceOf, type LewisOk } from "./compute";
+import { parseReadouts, pointsOf, r1, shapeBy, textBy, textWidth, type Readout } from "../physics/kit";
 
 /**
  * Wave 3, bonding: ionic bonding as the transfer of electrons between two Lewis symbols, the Lewis structure of a small molecule with its shared and lone pairs, and its VSEPR shape

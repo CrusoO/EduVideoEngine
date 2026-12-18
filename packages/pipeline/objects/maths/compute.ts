@@ -19,8 +19,6 @@ export const shoelace = (pts: Pt[]): number => Math.abs(pts.reduce((s, p, i) => 
 export const cross2 = (a: Pt, b: Pt): number => a[0] * b[1] - a[1] * b[0];
 export const dot2 = (a: Pt, b: Pt): number => a[0] * b[0] + a[1] * b[1];
 export const sub2 = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
-export const add2 = (a: Pt, b: Pt): Pt => [a[0] + b[0], a[1] + b[1]];
-export const scale2 = (a: Pt, k: number): Pt => [a[0] * k, a[1] * k];
 export const isCollinear = (a: Pt, b: Pt, c: Pt): boolean => Math.abs(cross2(sub2(b, a), sub2(c, a))) < 1e-9 * (1 + dist(a, b) * dist(a, c));
 /** The angle at q between the rays q->p and q->r, in degrees from 0 to 180. */
 export const angleAt = (p: Pt, q: Pt, r: Pt): number => {
@@ -191,11 +189,6 @@ export const tangentLength = (r: number, d: number): number => Math.sqrt(d * d -
 /** The angle between the two tangents from a point at distance d, and the angle they make at the centre between the two points of contact. */
 export const tangentAngle = (r: number, d: number): number => 2 * deg(Math.asin(r / d));
 export const circlePoint = (c: Pt, r: number, thetaDeg: number): Pt => [c[0] + r * Math.cos(rad(thetaDeg)), c[1] + r * Math.sin(rad(thetaDeg))];
-/** The circle through three points: its centre and radius. */
-export const circleThrough = (a: Pt, b: Pt, c: Pt): { c: Pt; r: number } => {
-  const o = circumcentre({ A: a, B: b, C: c });
-  return { c: o, r: dist(o, a) };
-};
 /** The two points where two circles meet (none when they do not). */
 export function circleCircle(c1: Pt, r1: number, c2: Pt, r2: number): Pt[] {
   const d = dist(c1, c2);
