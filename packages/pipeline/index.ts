@@ -28,6 +28,7 @@ export * from "./job/story-layout";
 export * from "./job/story-gates";
 export * from "./job/story-closed-world";
 export * from "./job/story-package";
+export * from "./job/story-pack";
 export * from "./job/story-serve";
 export * from "./program/program";
 export * from "./rights/assets";
