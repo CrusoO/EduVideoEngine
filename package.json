@@ -47,6 +47,7 @@
     "mutate:floor": "vite-node scripts/mutation-floor.ts",
     "video:job": "vite-node scripts/video-job.ts",
     "story:package": "vite-node scripts/story-package.ts",
+    "story:pack": "vite-node scripts/story-pack.ts",
     "story:serve": "vite-node scripts/story-serve.ts",
     "claims:sample": "vite-node scripts/claims-review.ts sample",
     "claims:approve": "vite-node scripts/claims-review.ts approve",
